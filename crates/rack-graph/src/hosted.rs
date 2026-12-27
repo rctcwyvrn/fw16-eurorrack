@@ -29,12 +29,32 @@ impl<P: Processor> Hosted<P> {
 }
 
 impl<P: Processor> Module for Hosted<P> {
+    fn has_param(&self, key: &str) -> bool {
+        self.params.list_all().any(|param| param.key() == key)
+    }
+
     fn set_param(&mut self, key: &str, value: f32) -> bool {
         self.params.set_checked_by_key(key, value).is_ok()
     }
 
-    fn process(&mut self, block: &mut AudioBlock) {
-        let mut events = BlockEvents::new(&[], &self.params);
+    fn set_position(&mut self, key: &str, position: f32) -> bool {
+        let Some(param) = self.params.list_all().find(|param| param.key() == key) else {
+            return false;
+        };
+        let position = position.clamp(0.0, 1.0);
+        let value = match &param {
+            // a frequency knob is logarithmic, and only the knob itself knows its scale
+            Param::F32(knob) => {
+                knob.set_position(position);
+                knob.display()
+            }
+            _ => param.min() + position * (param.max() - param.min()),
+        };
+        self.set_param(key, value)
+    }
+
+    fn process(&mut self, block: &mut AudioBlock, events: &[Event]) {
+        let mut events = BlockEvents::new(events, &self.params);
         self.processor.process_block(block, &self.params, &mut events);
     }
 }

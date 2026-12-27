@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": 0,
+      "kind": "clock",
+      "params": {
+        "tempo": 110,
+        "beat": 2
+      }
+    },
+    {
+      "id": 1,
+      "kind": "sequencer",
+      "params": {
+        "step1": -24,
+        "step2": -12,
+        "step3": -24,
+        "on4": 0,
+        "step5": -21,
+        "step6": -24,
+        "step7": -14,
+        "step8": -12
+      }
+    },
+    {
+      "id": 2,
+      "kind": "vco",
+      "params": {}
+    },
+    {
+      "id": 3,
+      "kind": "lfo",
+      "params": {
+        "rate": 0.15
+      }
+    },
+    {
+      "id": 4,
+      "kind": "vcf",
+      "params": {
+        "cutoff": 500,
+        "resonance": 60,
+        "amount": 35
+      }
+    },
+    {
+      "id": 5,
+      "kind": "adsr",
+      "params": {
+        "attack": 1,
+        "decay": 150,
+        "sustain": 0,
+        "release": 80
+      }
+    },
+    {
+      "id": 6,
+      "kind": "vca",
+      "params": {}
+    },
+    {
+      "id": 7,
+      "kind": "output",
+      "params": {
+        "volume": 40
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 0,
+        "key": "clock"
+      },
+      "to": {
+        "module": 1,
+        "key": "clock"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "reset"
+      },
+      "to": {
+        "module": 1,
+        "key": "reset"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "pitch"
+      },
+      "to": {
+        "module": 2,
+        "key": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "gate"
+      },
+      "to": {
+        "module": 5,
+        "key": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "key": "out"
+      },
+      "to": {
+        "module": 4,
+        "key": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "key": "out"
+      },
+      "to": {
+        "module": 4,
+        "key": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "key": "out"
+      },
+      "to": {
+        "module": 6,
+        "key": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "key": "out"
+      },
+      "to": {
+        "module": 6,
+        "key": "level"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "key": "out"
+      },
+      "to": {
+        "module": 7,
+        "key": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "key": "out"
+      },
+      "to": {
+        "module": 7,
+        "key": "right"
+      }
+    }
+  ],
+  "knobs": []
+}

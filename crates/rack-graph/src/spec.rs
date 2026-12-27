@@ -23,6 +23,8 @@ pub struct ModuleSpec {
     pub cv_inputs: &'static [CvInfo],
     pub outputs: &'static [&'static str],
     pub voicing: Voicing,
+    /// The module gets the messages of the MIDI keyboard.
+    pub midi_input: bool,
     /// The first two outputs go to the left and right speaker.
     pub main_out: bool,
 }

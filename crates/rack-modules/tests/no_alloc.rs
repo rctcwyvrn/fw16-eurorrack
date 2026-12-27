@@ -5,6 +5,7 @@ use std::cell::Cell;
 
 use rack_graph::{BLOCK, Engine, Patch};
 use rack_modules::CATALOG;
+use rackkit_core::prelude::{MidiMessage, Note};
 
 thread_local! {
     /// Calls of the allocator by this thread. The test harness has threads of its own.
@@ -31,19 +32,25 @@ static ALLOCATOR: Counting = Counting;
 
 #[test]
 fn playing_does_not_allocate() {
-    let mut patch = Patch::default();
-    let (vco, vca, output) = (patch.add("vco"), patch.add("vca"), patch.add("output"));
-    patch.connect((vco, "out"), (vca, "in"));
-    patch.connect((vca, "out"), (output, "left"));
-    let loading = CALLS.get();
-    let mut engine = Engine::new(&patch, CATALOG, 48_000.0).unwrap();
-    assert!(CALLS.get() > loading, "the counter does not work");
+    for name in ["poly", "sequence"] {
+        let path = format!("{}/../../patches/{name}.json", env!("CARGO_MANIFEST_DIR"));
+        let patch: Patch = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let output = patch.modules.last().unwrap().id;
+        let loading = CALLS.get();
+        let mut engine = Engine::new(&patch, CATALOG, 48_000.0).unwrap();
+        assert!(CALLS.get() > loading, "the counter does not work");
 
-    let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
-    let playing = CALLS.get();
-    for _ in 0..100 {
-        engine.set_param(vca, "gain", 50.0);
-        engine.process(&mut left, &mut right);
+        let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
+        let playing = CALLS.get();
+        for key in 40..60 {
+            engine.midi(MidiMessage::NoteOn { note: Note::new(0, key), velocity: 1.0 });
+            // the poly patch maps this controller to its filter
+            engine.midi(MidiMessage::ControlChange { channel: 0, controller: 74, value: 0.5 });
+            assert!(engine.set_param(output, "volume", 20.0));
+            for _ in 0..20 {
+                engine.process(&mut left, &mut right);
+            }
+        }
+        assert_eq!(CALLS.get(), playing, "{name}");
     }
-    assert_eq!(CALLS.get(), playing);
 }

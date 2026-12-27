@@ -10,3 +10,6 @@ license.workspace = true
 rack-graph.workspace = true
 rackkit-core.workspace = true
 rackkit-dsp.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

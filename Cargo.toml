@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/rack-graph", "crates/rack-modules"]
+members = ["crates/rack-graph", "crates/rack-modules", "crates/rack-sim"]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,6 +10,7 @@ rust-version = "1.95"
 license = "GPL-3.0-only"
 
 [workspace.dependencies]
+rack-modules = { path = "crates/rack-modules" }
 rack-graph = { path = "crates/rack-graph" }
 # Pre-1.0: pinned exactly, because any release may change the API.
 rackkit-core = { version = "=0.1.1", default-features = false }

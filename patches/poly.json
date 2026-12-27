@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": 0,
+      "kind": "midi-in",
+      "params": {}
+    },
+    {
+      "id": 1,
+      "kind": "vco",
+      "params": {}
+    },
+    {
+      "id": 2,
+      "kind": "vco",
+      "params": {
+        "wave": 1,
+        "tune": -12.05
+      }
+    },
+    {
+      "id": 3,
+      "kind": "mixer",
+      "params": {
+        "level1": 60,
+        "level2": 40
+      }
+    },
+    {
+      "id": 4,
+      "kind": "adsr",
+      "params": {
+        "attack": 5,
+        "decay": 600,
+        "sustain": 25,
+        "release": 500
+      }
+    },
+    {
+      "id": 5,
+      "kind": "vcf",
+      "params": {
+        "cutoff": 400,
+        "resonance": 25,
+        "amount": 70
+      }
+    },
+    {
+      "id": 6,
+      "kind": "adsr",
+      "params": {
+        "attack": 5,
+        "decay": 300,
+        "sustain": 70,
+        "release": 400
+      }
+    },
+    {
+      "id": 7,
+      "kind": "vca",
+      "params": {}
+    },
+    {
+      "id": 8,
+      "kind": "output",
+      "params": {}
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 0,
+        "key": "pitch"
+      },
+      "to": {
+        "module": 1,
+        "key": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "pitch"
+      },
+      "to": {
+        "module": 2,
+        "key": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "out"
+      },
+      "to": {
+        "module": 3,
+        "key": "in1"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "key": "out"
+      },
+      "to": {
+        "module": 3,
+        "key": "in2"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "key": "out"
+      },
+      "to": {
+        "module": 5,
+        "key": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "gate"
+      },
+      "to": {
+        "module": 4,
+        "key": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "key": "out"
+      },
+      "to": {
+        "module": 5,
+        "key": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "key": "out"
+      },
+      "to": {
+        "module": 7,
+        "key": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "gate"
+      },
+      "to": {
+        "module": 6,
+        "key": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "key": "out"
+      },
+      "to": {
+        "module": 7,
+        "key": "level"
+      }
+    },
+    {
+      "from": {
+        "module": 7,
+        "key": "out"
+      },
+      "to": {
+        "module": 8,
+        "key": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 7,
+        "key": "out"
+      },
+      "to": {
+        "module": 8,
+        "key": "right"
+      }
+    }
+  ],
+  "knobs": [
+    {
+      "controller": 74,
+      "module": 5,
+      "key": "cutoff"
+    },
+    {
+      "controller": 71,
+      "module": 5,
+      "key": "resonance"
+    },
+    {
+      "controller": 7,
+      "module": 8,
+      "key": "volume"
+    }
+  ]
+}

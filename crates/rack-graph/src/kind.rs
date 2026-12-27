@@ -2,7 +2,7 @@ use alloc::boxed::Box;
 use rackkit_core::prelude::Params;
 
 use crate::hosted::Hosted;
-use crate::{MAX_INPUTS, MAX_OUTPUTS, Module, ModuleSpec, RackModule, VOICES, Voicing};
+use crate::{MAX_CHANNELS, MAX_INPUTS, Module, ModuleSpec, RackModule, VOICES, Voicing};
 
 /// An entry of the catalog: a description and a way to make the module.
 pub struct ModuleKind {
@@ -20,7 +20,7 @@ impl ModuleKind {
         };
         assert!(voices >= 1 && voices <= VOICES, "too many voices");
         assert!(M::AUDIO_INPUTS.len() + cv_inputs.len() <= MAX_INPUTS, "too many inputs");
-        assert!(M::OUTPUTS.len() <= MAX_OUTPUTS, "too many outputs");
+        assert!(M::OUTPUTS.len() * voices <= MAX_CHANNELS, "too many outputs");
         assert!(
             M::CHANNELS.inputs as usize == M::AUDIO_INPUTS.len(),
             "AUDIO_INPUTS needs one name for each input channel"
@@ -38,6 +38,7 @@ impl ModuleKind {
                 cv_inputs,
                 outputs: M::OUTPUTS,
                 voicing: M::VOICING,
+                midi_input: M::MIDI_PORTS.input,
                 main_out: M::MAIN_OUT,
             },
             make: Hosted::<M>::boxed,

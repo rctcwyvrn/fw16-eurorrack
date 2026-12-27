@@ -41,3 +41,10 @@ Also would it make sense to have multiple Daisys what does it add?
 - git init (no commits); pinned shell.nix with the Daisy compile target; no sidecars in this project.
 - Built rack-graph (patch format, 4-voice engine, one-block feedback) and rack-modules (VCO, VCA, Output), with tests.
 - Conventions: audio +-5 V, envelopes and gates 0-5 V, one cable per input.
+
+## 15:27 milestone 2
+**User:** Commit and continue
+**Did:**
+- Committed milestone 1, then built nine more modules, MIDI input and knob mapping, and the rack-sim player.
+- Added patches/poly.json and patches/sequence.json; Mixer keeps voices apart, new Voice Sum joins them.
+- Checked live with a muted patch and a virtual MIDI port; nobody has listened to it yet.

@@ -93,7 +93,42 @@ impl RackModule for Main {
     const MAIN_OUT: bool = true;
 }
 
+#[derive(Params)]
+pub struct LogParams {
+    #[param(key = "hz", name = "Hz", default = 1.0, min = 1.0, max = 100.0, scale = "log")]
+    pub hz: ParamF32,
+}
+
+/// Puts out its logarithmic knob, and 1000 more after a note.
+#[derive(Init)]
+pub struct Log {
+    notes: usize,
+}
+
+impl Processor for Log {
+    type Params = LogParams;
+    const NAME: &'static str = "Log";
+    const CHANNELS: ChannelLayout = ChannelLayout::new(0, 1);
+    const MIDI_PORTS: MidiPorts = MidiPorts::INPUT;
+
+    fn process_event(&mut self, event: &Event, _params: &LogParams) {
+        if let EventKind::Midi(MidiMessage::NoteOn { .. }) = event.kind {
+            self.notes += 1;
+        }
+    }
+
+    fn process_audio(&mut self, block: &mut AudioBlock, params: &LogParams) {
+        block.output(0).unwrap().fill(params.hz.unsmoothed() + 1000.0 * self.notes as f32);
+    }
+}
+
+impl RackModule for Log {
+    const KEY: &'static str = "log";
+    const OUTPUTS: &'static [&'static str] = &["out"];
+}
+
 static CATALOG: &[ModuleKind] = &[
+    ModuleKind::of::<Log>(),
     ModuleKind::of::<Steps<4>>(),
     ModuleKind::of::<Steps<2>>(),
     ModuleKind::of::<Add>(),
@@ -220,4 +255,31 @@ fn broken_patches_say_what_is_wrong() {
     patch.connect((add, "out"), (main, "in"));
     patch.connect((add, "out"), (main, "in"));
     assert_eq!(error(&patch), PatchError::InputTaken(Socket::new(main, "in")));
+}
+
+#[test]
+fn midi_reaches_the_module_once_and_turns_mapped_knobs() {
+    let mut patch = Patch::default();
+    let (log, main) = (patch.add("log"), patch.add("main"));
+    patch.connect((log, "out"), (main, "in"));
+    patch.knobs.push(KnobMap { controller: 21, module: log, key: "hz".into() });
+    let mut engine = engine(&patch);
+    assert_eq!(step(&mut engine), 1.0);
+
+    // the middle of a logarithmic knob from 1 to 100 is 10
+    engine.midi(MidiMessage::ControlChange { channel: 3, controller: 21, value: 0.5 });
+    engine.midi(MidiMessage::ControlChange { channel: 3, controller: 22, value: 1.0 });
+    assert!((step(&mut engine) - 10.0).abs() < 1e-3);
+
+    engine.midi(MidiMessage::NoteOn { note: Note::new(0, 60), velocity: 1.0 });
+    assert!((step(&mut engine) - 1010.0).abs() < 1e-3);
+    assert!((step(&mut engine) - 1010.0).abs() < 1e-3);
+}
+
+#[test]
+fn a_knob_map_needs_a_real_knob() {
+    let mut patch = Patch::default();
+    let main = patch.add("main");
+    patch.knobs.push(KnobMap { controller: 1, module: main, key: "hz".into() });
+    assert_eq!(error(&patch), PatchError::BadParam { module: main, key: "hz".into() });
 }

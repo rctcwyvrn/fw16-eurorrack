@@ -25,5 +25,7 @@ pkgs.mkShell {
       targets = [ "thumbv7em-none-eabihf" ];
     })
     pkgs.gcc
+    pkgs.pkg-config
+    pkgs.alsa-lib # sound and MIDI of the desktop app
   ];
 }

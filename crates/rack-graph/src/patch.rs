@@ -3,7 +3,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
 
-use crate::{Cable, Socket};
+use crate::{Cable, KnobMap, Socket};
 
 /// The version of the patch format this crate reads and writes.
 pub const PATCH_VERSION: u32 = 1;
@@ -14,6 +14,8 @@ pub struct Patch {
     pub version: u32,
     pub modules: Vec<ModuleEntry>,
     pub cables: Vec<Cable>,
+    #[serde(default)]
+    pub knobs: Vec<KnobMap>,
 }
 
 /// One module in a patch.
@@ -33,7 +35,7 @@ pub struct ModuleEntry {
 
 impl Default for Patch {
     fn default() -> Self {
-        Self { version: PATCH_VERSION, modules: Vec::new(), cables: Vec::new() }
+        Self { version: PATCH_VERSION, modules: Vec::new(), cables: Vec::new(), knobs: Vec::new() }
     }
 }
 

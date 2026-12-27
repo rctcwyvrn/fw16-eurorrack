@@ -9,11 +9,9 @@ pub const VOICES: usize = 4;
 /// The most inputs of one module, audio and CV together.
 pub const MAX_INPUTS: usize = 8;
 
-/// The most output sockets of one module.
-pub const MAX_OUTPUTS: usize = 8;
-
-/// The most output channels of one processor: every socket with every voice.
-pub const MAX_CHANNELS: usize = MAX_OUTPUTS * VOICES;
+/// The most output channels of one processor. A [`Voicing::Spread`](crate::Voicing::Spread) module
+/// needs one for each voice of each output, so with 4 voices it can have 8 outputs.
+pub const MAX_CHANNELS: usize = 32;
 
 /// Full scale on a cable. Audio swings between -5 V and +5 V; envelopes and gates run from 0 V to
 /// 5 V. Sharing one scale lets any output plug into any input. Pitch is 1 V per octave, 0 V = C4.
