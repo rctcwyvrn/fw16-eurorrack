@@ -1,0 +1,15 @@
+[package]
+name = "rack-graph"
+description = "Patch format and no_std engine that runs patched RackKit processors."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rackkit-core.workspace = true
+rackkit-place.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

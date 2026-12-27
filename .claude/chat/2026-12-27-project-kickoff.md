@@ -1,0 +1,43 @@
+# 2026-12-27 — project kickoff
+
+## 15:00 requirements and feasibility research
+**User:** I want to make a synth system for producing music as a framework 16 extension bay.
+
+- It should use https://rackkit.dev/
+- it should have a bunch of esp32 and Daisy seed modules embedded onto a PCB
+- the ability to simulate a eurorrack in some way (a eurorrack like workflow on the fw16, flash to the expansion bay, then press switches on the expansion bay to output music)
+**Asked:** Four blocking questions, posed in the reply: Q1 where the switches live, Q2 how a patch reaches the hardware, Q3 what the ESP32s do, Q4 what to build first. Awaiting answers.
+**Did:**
+- Read RackKit docs, Daisy Seed / Seed2 DFM datasheets, and the bay docs in ~/code/fw16.
+- Found: standard shell hides the bay under the keyboard deck; RackKit has no patch graph, CV outputs or tested ESP32 support; Seed2 DFM is a poor fit, Seed fits soldered flush.
+- No code or design files written.
+
+## 15:09 design answers
+**User:** All A, I have no boards
+**Did:**
+- Decided: rear-balcony switches, patch sent as data, one ESP32-S3 for control with Daisies doing audio, desktop rack simulator first.
+- Checking RackKit source for multi-processor hosting before writing the plan.
+
+## 15:11 plan proposed
+**Asked:** Approve milestones 1-3 of the simulator plan (workspace, graph engine with modules, desktop rack app)? Awaiting answer.
+**Did:**
+- Throwaway test in scratch: three RackKit processors patched by CV in one program gave the expected pitch and level.
+- Proposed crates rack-graph, rack-modules, rack-sim; firmware and PCB deferred.
+- Added lesson rackkit-processors-compose-in-rust-not-in-c.md.
+
+## 15:12 MIDI keyboard, and how many Daisys
+**User:** Add support for an external midi keyboard
+
+Also would it make sense to have multiple Daisys what does it add?
+**Asked:** Start milestone 1 with the MIDI module, 4-voice polyphony, and a one-Daisy board with an unpopulated second footprint? Awaiting answer.
+**Did:**
+- Added a MIDI In module to milestone 2; hardware path proposed as TRS MIDI jack plus USB forwarded from the laptop.
+- Recommended one Daisy first, replacing the earlier two-Seed assumption. No code written.
+
+## 15:19 milestone 1
+**User:** Sounds good, git init and start
+**User:** Skip the sidecars
+**Did:**
+- git init (no commits); pinned shell.nix with the Daisy compile target; no sidecars in this project.
+- Built rack-graph (patch format, 4-voice engine, one-block feedback) and rack-modules (VCO, VCA, Output), with tests.
+- Conventions: audio +-5 V, envelopes and gates 0-5 V, one cable per input.

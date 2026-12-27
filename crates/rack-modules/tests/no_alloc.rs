@@ -1,0 +1,49 @@
+//! The audio thread must never wait for the allocator.
+
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
+
+use rack_graph::{BLOCK, Engine, Patch};
+use rack_modules::CATALOG;
+
+thread_local! {
+    /// Calls of the allocator by this thread. The test harness has threads of its own.
+    static CALLS: Cell<usize> = const { Cell::new(0) };
+}
+
+struct Counting;
+
+// SAFETY: passes every call to the system allocator unchanged
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        CALLS.set(CALLS.get() + 1);
+        unsafe { System.alloc(layout) }
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        CALLS.set(CALLS.get() + 1);
+        unsafe { System.dealloc(ptr, layout) }
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: Counting = Counting;
+
+#[test]
+fn playing_does_not_allocate() {
+    let mut patch = Patch::default();
+    let (vco, vca, output) = (patch.add("vco"), patch.add("vca"), patch.add("output"));
+    patch.connect((vco, "out"), (vca, "in"));
+    patch.connect((vca, "out"), (output, "left"));
+    let loading = CALLS.get();
+    let mut engine = Engine::new(&patch, CATALOG, 48_000.0).unwrap();
+    assert!(CALLS.get() > loading, "the counter does not work");
+
+    let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
+    let playing = CALLS.get();
+    for _ in 0..100 {
+        engine.set_param(vca, "gain", 50.0);
+        engine.process(&mut left, &mut right);
+    }
+    assert_eq!(CALLS.get(), playing);
+}

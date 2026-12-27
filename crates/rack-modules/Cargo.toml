@@ -1,0 +1,12 @@
+[package]
+name = "rack-modules"
+description = "The rack's modules, one RackKit processor per file."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-graph.workspace = true
+rackkit-core.workspace = true
+rackkit-dsp.workspace = true
