@@ -154,3 +154,22 @@ Also would it make sense to have multiple Daisys what does it add?
 **User:** Commit, is there a tex t based declarative pcb design software?
 **Did:**
 - Committed the drums. Looked up text-based PCB tools (atopile, tscircuit, SKiDL and others).
+
+## 07:28 atopile trial
+**User:** Yes
+**Did:**
+- hardware/: the 16-switch grid in atopile, place.py, check_wiring.py, own nix shell; nix/atopile.nix (rebuilt without AVX-512) and nix/kicad9.nix (KiCad 10 files cannot be read back). Not committed.
+- Builds offline, wiring matches the firmware, KiCad finds no violations; the wires are not drawn.
+
+## 10:42 atopile with Konnect and KiCad 10
+**User:** does atopile work with konnect and kicad 10
+**Asked:** Shall I commit the hardware/ folder, nix/atopile.nix, nix/kicad9.nix and the chat log to the local repo?
+**Did:**
+- KiCad 10: no, promised for atopile 0.16 (issue 1822), not public yet. Konnect: closed-file edits work on a copy and survive a rebuild; drawing wires needs a running KiCad, not tested with KiCad 9.
+
+## 10:45 Konnect instead of atopile
+**User:** no, konnect is more important, use that for doing the schematic instead of atopile
+**Asked:** Shall I keep atopile with KiCad 9, and commit the hardware/ folder, nix/atopile.nix, nix/kicad9.nix and the chat log to the local repo?
+**Did:**
+- Took atopile out of the repo (never committed). hardware/balcony is a KiCad 10 project with the 16-switch schematic made through Konnect, a Choc footprint, and check_wiring.py on the netlist.
+- ERC clean, wiring matches the firmware. Board file still empty. Not committed.
