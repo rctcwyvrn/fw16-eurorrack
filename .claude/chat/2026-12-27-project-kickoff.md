@@ -100,3 +100,26 @@ Also would it make sense to have multiple Daisys what does it add?
 **User:** Yes
 **Did:**
 - Kept the Rust Daisy program; libDaisy stays the fallback for the bootloader or the USB keyboard. Committed milestone 5 and started looking into the ESP32 program.
+
+## 03:00 milestone 6: plan for the ESP32 program
+**Asked:** "1. How should you change patches without the laptop? A: 16 slots, chosen with a spare key held together with a switch. B: one stored patch. 2. What should the lights show? A: what the patch does, for example the sequencer's current step. B: only the switches that are pressed." Awaiting answer.
+**Did:**
+- Added nix/espressif-rust.nix (Espressif's Rust and linker, pinned); a small test program with rack-link compiles for the ESP32-S3 and packs into a flash image. Not run on a chip.
+- Proposed crate rack-panel (logic, tested on the computer) plus a thin firmware/esp32. No program code written yet.
+
+## 03:03 milestone 6: answers
+**User:** 1b 2b, go
+**Did:**
+- One stored patch, lights show pressed switches. Building rack-panel and firmware/esp32.
+
+## 03:15 milestone 6: ESP32 program done
+**Did:**
+- Added crates/rack-panel and firmware/esp32 (own shell); the Daisy now says when it has started and waits a second for the stored patch; rack-send finds either board. Message version is 2.
+- Ran it in Espressif's emulator (without USB, knobs and lights): found and avoided a serial hang; stored patch, Daisy restart and round MIDI work. Not run on a board, not committed.
+- Corrected the key grid wiring from Adafruit's board file: rows send, columns read, top three rows only.
+
+## 03:21 "send to card" button start
+**Asked:** "Do you have a soldering iron and powered speakers?" (not answered) "Shall I commit the ESP32 work and add the "send to card" button to the rack window?"
+**User:** Yes
+**Did:**
+- Committed milestone 6; started the button in the rack window.

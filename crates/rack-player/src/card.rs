@@ -55,6 +55,11 @@ impl Card {
         (card, blocks)
     }
 
+    /// Whether no patch with a module has arrived yet.
+    pub fn is_empty(&self) -> bool {
+        self.modules.is_empty()
+    }
+
     /// Obeys a message and returns the answer, if it gets one. `load` measures the processor.
     pub fn hear(&mut self, message: ToCard, load: impl FnOnce() -> Load) -> Option<FromCard> {
         // frees the engines that have finished

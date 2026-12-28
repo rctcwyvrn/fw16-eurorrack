@@ -15,8 +15,8 @@ Turn the speakers down.
    cargo run --profile small --features alone
    ```
 
-3. The light on the board goes on, and `patches/sequence.json` plays by itself. A fast blinking light means that the
-   program stopped with an error.
+3. The light on the board goes on, and `patches/sequence.json` starts by itself after a second. A fast blinking light
+   means that the program stopped with an error.
 4. In the main folder, play something else. A MIDI keyboard on the computer plays along:
 
    ```sh
@@ -33,9 +33,10 @@ It is faster but too big for the chip's own flash, so the Daisy bootloader has t
 2. Press RESET, and then BOOT while the light pulses. The bootloader now waits.
 3. `cargo run --release`
 
+With an ESP32 on its serial line, the Daisy plays the patch that is stored there instead of `sequence.json`.
+
 ## Not there yet
 
 - A USB keyboard directly on the Daisy (pins 36 and 37).
-- The program for the ESP32: switches, knobs, lights and round MIDI.
 - A patch that needs more memory than the 256 KB for engines stops the program. `poly.json` needs 30 KB, twice while it
   changes.

@@ -1,0 +1,17 @@
+[package]
+name = "rack-panel"
+description = "no_std logic of the ESP32: switches, knobs, lights, the stored patch and passing messages on."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-graph.workspace = true
+rack-link.workspace = true
+embedded-storage = "0.3"
+
+[dev-dependencies]
+rack-modules.workspace = true
+rack-player.workspace = true
+serde_json.workspace = true

@@ -21,6 +21,7 @@ use embassy_executor::{InterruptExecutor, Spawner};
 use embassy_stm32::interrupt;
 use embassy_stm32::interrupt::{InterruptExt, Priority};
 use embassy_sync::mutex::Mutex;
+use embassy_time::{Duration, Timer};
 use rack_modules::CATALOG;
 use rack_player::Card;
 use static_cell::StaticCell;
@@ -29,8 +30,11 @@ use listener::{Listener, SharedCard};
 
 const SAMPLE_RATE: f32 = 48_000.0;
 
-/// Plays until another patch arrives (build.rs).
+/// Plays if no patch arrives soon (build.rs), so a Daisy on its own makes sound.
 const FIRST_PATCH: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/first.bin"));
+
+/// The ESP32 needs this long to start and to send the stored patch.
+const PATIENCE: Duration = Duration::from_secs(1);
 
 static SOUND: InterruptExecutor = InterruptExecutor::new();
 static CARD: StaticCell<SharedCard> = StaticCell::new();
@@ -58,12 +62,15 @@ async fn main(spawner: Spawner) {
     let sound = SOUND.start(interrupt::UART4);
     sound.spawn(audio::play(board.audio_peripherals, blocks).expect("it starts once"));
 
-    Listener::new(card).hear(FIRST_PATCH).await;
     spawner.spawn(usb::listen(board.usb_peripherals, card).expect("it starts once"));
     let (send, receive) = (board.pins.d13, board.pins.d14);
     spawner.spawn(esp32::listen(p.USART1, send, receive, card).expect("it starts once"));
 
     // on: the program runs
     board.user_led.on();
+    Timer::after(PATIENCE).await;
+    if card.lock().await.is_empty() {
+        Listener::new(card).hear(FIRST_PATCH).await;
+    }
     core::future::pending::<()>().await;
 }

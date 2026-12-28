@@ -1,12 +1,8 @@
-# The dev environment for the whole repo: the single source of truth for tools.
+# The dev environment for everything but the ESP32 (firmware/esp32/shell.nix): the single source
+# of truth for tools.
 # Rust *crate* dependencies are managed by Cargo (Cargo.lock), not this file.
 let
-  # nixos-unstable, 2026-12-16. Same commit as the host system's flake, so GL and audio
-  # libraries match the running drivers once the desktop app needs them. Bump both together.
-  nixpkgs = builtins.fetchTarball {
-    url = "https://github.com/NixOS/nixpkgs/archive/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6.tar.gz";
-    sha256 = "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=";
-  };
+  nixpkgs = import ./nix/nixpkgs.nix;
 
   # Plain nixpkgs rustc has no core library for the Daisy's chip. This is the commit RackKit
   # itself pins (2026-11-18), so we build with a toolchain RackKit is tested on.
@@ -15,7 +11,7 @@ let
     sha256 = "1ymhdc8xpv3m5xwry1wxiynpgxbhf52f36k7p284i0swrhg9ss2x";
   });
 in
-{ pkgs ? import nixpkgs { overlays = [ rustOverlay ]; } }:
+{ pkgs ? nixpkgs { overlays = [ rustOverlay ]; } }:
 
 let
   # The rack window opens these at run time, so the linker does not know them.

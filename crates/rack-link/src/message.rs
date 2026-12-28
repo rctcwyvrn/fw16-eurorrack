@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// Both ends must have the same version: the messages carry no description of their layout. Raise
 /// it when a message or the patch format changes.
-pub const LINK_VERSION: u16 = 1;
+pub const LINK_VERSION: u16 = 2;
 
 /// What the card can be told. It answers each message except the ones for playing, which are
 /// too frequent for that.
@@ -58,6 +58,8 @@ pub enum FromCard {
     /// The last patch keeps playing. The text says why, for a person.
     Refused(String),
     Load(Load),
+    /// Not an answer: the Daisy tells the ESP32 that it has just started and knows nothing.
+    Started,
 }
 
 /// How busy the card's processor is with sound, in thousandths. At 1000 the sound breaks up.

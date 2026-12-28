@@ -27,6 +27,7 @@ embassy-stm32 = "=0.6.0"
 embassy-executor = { version = "=0.10.0", features = ["platform-cortex-m", "executor-thread", "executor-interrupt"] }
 embassy-futures = "0.1.2"
 embassy-sync = "=0.8.0"
+embassy-time = "=0.5.2"
 embassy-usb = "=0.6.0"
 cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
 cortex-m-rt = { version = "0.7", features = ["device", "set-sp", "set-vtor"] }

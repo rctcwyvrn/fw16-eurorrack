@@ -131,12 +131,17 @@ The USB-A socket gets its 5 V from the ESP32 board's 5V pin and its ground from 
 | ESP32-S3 pin | Goes to |
 | --- | --- |
 | GPIO 1, 2, 4, 5 | the middle pins of the 4 knobs; their outer pins go to 3.3 V and ground |
-| GPIO 6 to 11 | the 6 key columns |
-| GPIO 12, 13, 14 | the 3 key rows |
+| GPIO 6 to 11 | the 6 key columns, from the left (they read) |
+| GPIO 12, 13, 14 | the 3 key rows, from the top (they send) |
 | GPIO 16 | MIDI board RX |
 | GPIO 17, 18 | the Daisy, as above |
-| GPIO 21 | the lights' data line |
+| GPIO 21 | the lights' data input, at the right end of the top row |
 | 3.3 V | knobs, MIDI board, and the lights at low brightness |
+
+Snap off the **top** three rows of the key grid, seen from above with its label upright. Its lights form one chain that
+runs back and forth, and in other rows it runs the other way. The diodes and the chain were read from
+[Adafruit's board file](https://github.com/adafruit/Adafruit-NeoKey-Snap-Apart-PCB). The switches count from the left,
+row by row, and the last two keys stay empty.
 
 Leave these ESP32 pins free: 0, 3, 45, 46 (read at start-up), 19, 20 (USB), 26 to 37 (memory on some versions),
 38, 48 (the board's own light) and 43, 44 (its log).
@@ -153,8 +158,10 @@ $14.95. Until then a USB keyboard can play the card through the computer (`rack-
 
 ## How a patch reaches the Daisy
 
-- The rack window sends the patch over USB to the ESP32, which stores it and passes it to the Daisy. After a restart
-  the ESP32 sends the stored patch again, so the card can play without the window.
+- `rack-send` sends the patch over USB to the ESP32, which passes it to the Daisy and stores it once the Daisy accepts
+  it. There is room for one patch.
+- After a start of either board the ESP32 sends the stored patch, the switches and the knobs again, so the card plays
+  without the laptop. If the power fails while a patch is being stored, the one before it is still there.
 - The serial link runs at 1 Mbit/s. `poly.json` takes 422 bytes, so it arrives in about 4 ms.
 - Each message has a checksum and ends with a zero byte, which appears nowhere else. After a damaged message the receiver
   is in step again at the next zero.
@@ -168,8 +175,8 @@ $14.95. Until then a USB keyboard can play the card through the computer (`rack-
 - **Daisy:** our compiler already builds for it, and nixpkgs has `dfu-util` to install programs over USB. No debug
   probe is needed at first.
 - **ESP32-S3:** standard Rust can't compile for this chip. Espressif publishes its own build of the same version,
-  1.100.0. `shell.nix` would fetch it as a pinned download, a small derivation, since nixpkgs doesn't have it.
-  nixpkgs does have `espflash` for installing programs.
+  1.100.0, and it needs Espressif's linker too. nixpkgs has neither, so `nix/espressif-rust.nix` fetches both as pinned
+  downloads. nixpkgs does have `espflash` for installing programs.
 - RackKit has not been tested on the ESP32. That doesn't matter here: the ESP32 makes no sound.
 
 ## To settle before the PCB

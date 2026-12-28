@@ -41,6 +41,7 @@ fn every_message_arrives_unchanged() {
         FromCard::Accepted,
         FromCard::Refused("no".into()),
         FromCard::Load(Load { average: 270, worst: 1200 }),
+        FromCard::Started,
     ];
     let line: Vec<u8> = answers.iter().flat_map(encode).collect();
     assert_eq!(receive(&line), answers.map(Ok));

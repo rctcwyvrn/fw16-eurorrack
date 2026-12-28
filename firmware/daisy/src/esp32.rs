@@ -5,6 +5,8 @@ use embassy_stm32::{Peri, bind_interrupts};
 use embedded_io_async::{Read, Write};
 use static_cell::ConstStaticCell;
 
+use rack_link::{FromCard, encode};
+
 use crate::listener::{Listener, SharedCard};
 
 bind_interrupts!(struct Interrupts {
@@ -30,6 +32,8 @@ pub async fn listen(
     let (sending, received) = (SENDING.take(), RECEIVED.take());
     let mut line = BufferedUart::new(port, receive, send, sending, received, Interrupts, config)
         .expect("the speed is possible");
+    // it answers with the stored patch, the switches and the knobs
+    let _ = line.write_all(&encode(&FromCard::Started)).await;
     let mut listener = Listener::new(card);
     let mut bytes = [0; 64];
     loop {
