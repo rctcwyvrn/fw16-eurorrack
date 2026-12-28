@@ -10,6 +10,7 @@ license.workspace = true
 rack-graph.workspace = true
 rack-host.workspace = true
 rack-modules.workspace = true
+rack-send.workspace = true
 rackkit-core.workspace = true
 anyhow.workspace = true
 rtrb.workspace = true
@@ -18,4 +19,7 @@ eframe = { version = "0.38", default-features = false, features = ["accesskit", 
 rfd = "0.18"
 
 [dev-dependencies]
+rack-link.workspace = true
+rack-player.workspace = true
+serialport.workspace = true
 egui_kittest = { version = "0.38", features = ["wgpu", "snapshot"] }

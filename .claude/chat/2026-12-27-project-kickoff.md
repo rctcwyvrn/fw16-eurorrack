@@ -123,3 +123,8 @@ Also would it make sense to have multiple Daisys what does it add?
 **User:** Yes
 **Did:**
 - Committed milestone 6; started the button in the rack window.
+
+## 03:22 "send to card" button done
+**Did:**
+- Button in the rack window's toolbar (rack-app/src/sending.rs); rack-send is now also a library. Tested against a simulated card on a virtual serial line. Not committed.
+- The user's account may lack access to the boards' USB ports; a NixOS rule is in docs/hardware-plan.md, not applied.

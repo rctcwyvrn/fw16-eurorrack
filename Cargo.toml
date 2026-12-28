@@ -12,6 +12,8 @@ license = "GPL-3.0-only"
 [workspace.dependencies]
 rack-link = { path = "crates/rack-link" }
 rack-player = { path = "crates/rack-player" }
+rack-send = { path = "crates/rack-send" }
+serialport = { version = "4.10", default-features = false }
 rack-host = { path = "crates/rack-host" }
 rack-modules = { path = "crates/rack-modules" }
 rack-graph = { path = "crates/rack-graph" }

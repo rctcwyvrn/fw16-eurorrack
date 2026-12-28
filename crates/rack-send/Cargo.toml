@@ -13,4 +13,4 @@ rack-link.workspace = true
 rackkit-core.workspace = true
 serde_json.workspace = true
 anyhow.workspace = true
-serialport = { version = "4.10", default-features = false }
+serialport.workspace = true

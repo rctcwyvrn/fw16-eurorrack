@@ -19,6 +19,7 @@ In the rack window:
 - **Cables:** drag from one socket to another. Drag a cable out of an input to move it or remove it.
 - **Knobs:** drag up and down, slowly with Shift. A double click resets. A right click lets a knob follow one on a
   MIDI keyboard.
+- **Send to card:** plays the patch on the card, which keeps it. Later changes need another click.
 - **Modules:** add them from the menu, drag them by their title, right-click the title to remove them.
 
 The crates:
@@ -31,7 +32,7 @@ The crates:
 - `crates/rack-host`: sound output and MIDI input on the computer.
 - `crates/rack-app`: the rack window.
 - `crates/rack-sim`: a player for the terminal.
-- `crates/rack-send`: sends a patch to the card and plays it from a MIDI keyboard.
+- `crates/rack-send`: the connection to the card, and a program that sends a patch and plays it from a MIDI keyboard.
 - `firmware/daisy` and `firmware/esp32`: the programs for the two boards. Each is a workspace of its own.
 
 Licensed under the GPLv3, as RackKit's core requires.

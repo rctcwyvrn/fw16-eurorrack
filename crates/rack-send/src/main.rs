@@ -1,7 +1,5 @@
 //! Sends a patch to the card and plays it from a MIDI keyboard.
 
-mod port;
-
 use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::time::{Duration, Instant};
 
@@ -9,10 +7,10 @@ use anyhow::{Context, Result, bail};
 use rack_graph::Patch;
 use rack_host::midi;
 use rack_link::{FromCard, Load, Midi, ToCard};
+use rack_send::{Port, send_patch};
 
-use port::Port;
-
-const USAGE: &str = "usage: rack-send PATCH.json [--port PATH]";
+const USAGE: &str = "usage: rack-send PATCH.json [--port PATH]\n\n\
+    Without --port it looks for the card. PATH is for example /dev/ttyACM0.";
 
 fn main() -> Result<()> {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -26,11 +24,8 @@ fn main() -> Result<()> {
         serde_json::from_str(&text).with_context(|| format!("{path} is not a patch"))?;
 
     let mut port = Port::open(port)?;
-    match port.ask(&ToCard::Patch(patch))? {
-        FromCard::Accepted => println!("the card plays {path}"),
-        FromCard::Refused(reason) => bail!("the card refused {path}: {reason}"),
-        other => bail!("the card gave an odd answer: {other:?}"),
-    }
+    send_patch(&mut port, patch)?;
+    println!("the card plays {path}");
 
     let (notes, played) = channel();
     let forward = notes.clone();

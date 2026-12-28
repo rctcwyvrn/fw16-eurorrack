@@ -177,6 +177,20 @@ $14.95. Until then a USB keyboard can play the card through the computer (`rack-
 - **ESP32-S3:** standard Rust can't compile for this chip. Espressif publishes its own build of the same version,
   1.100.0, and it needs Espressif's linker too. nixpkgs has neither, so `nix/espressif-rust.nix` fetches both as pinned
   downloads. nixpkgs does have `espflash` for installing programs.
+- **USB access:** Linux gives USB serial ports only to certain users, so the computer needs a rule for the boards. In the
+  NixOS configuration (the number in the name matters: the rule has to come before 73):
+
+  ```nix
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-rack.rules" ''
+      SUBSYSTEMS=="usb", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", TAG+="uaccess"
+      SUBSYSTEMS=="usb", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="0001", TAG+="uaccess"
+      SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", TAG+="uaccess"
+    '')
+  ];
+  ```
+
+  These are the ESP32, the Daisy's program and the Daisy's installer.
 - RackKit has not been tested on the ESP32. That doesn't matter here: the ESP32 makes no sound.
 
 ## To settle before the PCB

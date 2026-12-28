@@ -37,12 +37,7 @@ impl Port {
                 Err(reason) => problem = problem.or(Some(reason.context(path))),
             }
         }
-        Err(problem.unwrap_or_else(|| {
-            anyhow!(
-                "the card is not connected. If it is, name its port with --port, for example \
-                 /dev/ttyACM0"
-            )
-        }))
+        Err(problem.unwrap_or_else(|| anyhow!("no card found; is its USB cable connected?")))
     }
 
     fn greet(path: &str) -> Result<Self> {

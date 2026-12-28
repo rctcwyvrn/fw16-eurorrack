@@ -43,6 +43,7 @@ impl App {
                 }
             });
             self.midi_menu(ui);
+            self.send_button(ui);
             ui.separator();
             ui.label("Computer keys play");
             let mut mode = self.keys.mode();

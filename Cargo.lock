@@ -2920,11 +2920,15 @@ dependencies = [
  "egui_kittest",
  "rack-graph",
  "rack-host",
+ "rack-link",
  "rack-modules",
+ "rack-player",
+ "rack-send",
  "rackkit-core",
  "rfd",
  "rtrb",
  "serde_json",
+ "serialport",
 ]
 
 [[package]]

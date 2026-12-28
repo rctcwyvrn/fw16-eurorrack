@@ -9,6 +9,7 @@ use crate::midi_menu::Keyboard;
 use crate::play_keys::PlayKeys;
 use crate::rack::Rack;
 use crate::rack_view;
+use crate::sending::Sending;
 use crate::strip::{self, KEYS_IN_PATCH, SWITCHES};
 
 /// Everything in the window. The patch in `rack` is the truth, and the engine follows it.
@@ -16,6 +17,7 @@ pub struct App {
     pub rack: Rack,
     pub link: Link,
     pub files: Files,
+    pub sending: Sending,
     pub keyboard: Keyboard,
     pub keys: PlayKeys,
     /// The balcony's switches that the engine knows to be down.
@@ -34,6 +36,7 @@ impl App {
             rack: Rack::default(),
             link,
             files: Files::default(),
+            sending: Sending::default(),
             keyboard: Keyboard::default(),
             keys: PlayKeys::default(),
             switches: [false; SWITCHES],
@@ -64,6 +67,7 @@ impl App {
     pub fn show(&mut self, ui: &mut Ui) {
         self.link.tidy();
         self.follow_keyboard();
+        self.update_sending();
         if self.files.asking.is_none() {
             let link = &mut self.link;
             self.keys.read(ui, |message| link.midi(message));
