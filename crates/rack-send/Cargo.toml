@@ -1,0 +1,16 @@
+[package]
+name = "rack-send"
+description = "Sends a patch to the card, plays it from a MIDI keyboard, and shows the card's load."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-graph.workspace = true
+rack-host.workspace = true
+rack-link.workspace = true
+rackkit-core.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+serialport = { version = "4.10", default-features = false }

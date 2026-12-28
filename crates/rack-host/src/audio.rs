@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{BufferSize, Stream, StreamConfig};
 
-use crate::blocks::Blocks;
+use crate::Blocks;
 
 /// The rate of the Daisy. Playing at the same rate here keeps the sound the same there.
 pub const SAMPLE_RATE: u32 = 48_000;

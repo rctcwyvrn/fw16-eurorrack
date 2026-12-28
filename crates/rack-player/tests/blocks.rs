@@ -4,8 +4,8 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
 use rack_graph::{Engine, Patch};
-use rack_host::{Blocks, Command};
 use rack_modules::CATALOG;
+use rack_player::{Blocks, Command};
 use rackkit_core::prelude::{MidiMessage, Note};
 use rtrb::RingBuffer;
 
@@ -68,7 +68,7 @@ fn the_size_of_the_buffer_does_not_change_the_sound() {
     };
     let whole = play(&[480]);
     assert!(whole.iter().any(|sample| *sample != 0.0));
-    assert_eq!(whole, play(&[1, 47, 48, 49, 100, 235]));
+    assert_eq!(whole, play(&[1, 31, 32, 33, 100, 283]));
 }
 
 #[test]

@@ -1,3 +1,4 @@
+use alloc::boxed::Box;
 use rack_graph::Engine;
 use rackkit_core::prelude::MidiMessage;
 

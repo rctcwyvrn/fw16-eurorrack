@@ -1,3 +1,4 @@
+use alloc::vec::Vec;
 use rack_graph::Engine;
 use rackkit_core::prelude::{MidiMessage, Note};
 

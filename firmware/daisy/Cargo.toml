@@ -1,0 +1,53 @@
+[package]
+name = "rack-daisy"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "The Daisy's program: plays patches that arrive over USB or from the ESP32."
+
+# A workspace of its own: it is built for another processor.
+[workspace]
+
+[features]
+default = ["seed3"]
+# One of these, for the board that is plugged in.
+seed3 = ["daisy-embassy/seed3"]
+seed_1_2 = ["daisy-embassy/seed_1_2"]
+# Without the Daisy bootloader. The program then has only 128 KB, so build it with `--profile small`.
+alone = []
+
+[dependencies]
+rack-graph = { path = "../../crates/rack-graph" }
+rack-link = { path = "../../crates/rack-link" }
+rack-modules = { path = "../../crates/rack-modules" }
+rack-player = { path = "../../crates/rack-player" }
+# Pinned exactly: the pieces have to fit together, and nobody can test an update without a board.
+daisy-embassy = "=0.3.0"
+embassy-stm32 = "=0.6.0"
+embassy-executor = { version = "=0.10.0", features = ["platform-cortex-m", "executor-thread", "executor-interrupt"] }
+embassy-futures = "0.1.2"
+embassy-sync = "=0.8.0"
+embassy-usb = "=0.6.0"
+cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
+cortex-m-rt = { version = "0.7", features = ["device", "set-sp", "set-vtor"] }
+embedded-alloc = "0.6"
+embedded-io-async = "0.7"
+static_cell = "2.1"
+# daisy-embassy logs with defmt, which needs somewhere to write. Nobody has to read it.
+defmt-rtt = "1"
+
+[build-dependencies]
+rack-graph = { path = "../../crates/rack-graph" }
+rack-link = { path = "../../crates/rack-link" }
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 3
+panic = "abort"
+
+# Half as fast, but it fits the chip's own flash.
+[profile.small]
+inherits = "release"
+opt-level = "z"

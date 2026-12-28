@@ -1,3 +1,5 @@
+use alloc::boxed::Box;
+use alloc::vec::Vec;
 use rack_graph::{BLOCK, Block, Engine};
 use rtrb::{Consumer, Producer, RingBuffer};
 
@@ -93,7 +95,7 @@ impl Blocks {
             && !self.retired.is_full()
             && let Some(next) = self.next.take()
         {
-            let old = std::mem::replace(&mut self.engine, next);
+            let old = core::mem::replace(&mut self.engine, next);
             // there is room: only this thread fills the queue
             let _ = self.retired.push(old);
             self.held.repeat(&mut self.engine);

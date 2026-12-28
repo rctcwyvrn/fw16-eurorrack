@@ -80,3 +80,23 @@ Also would it make sense to have multiple Daisys what does it add?
 **User:** Yes
 **Did:**
 - Committed the hardware plan; started the message format and the Daisy program.
+
+## 02:46 milestone 5: Daisy program and messages
+**Did:**
+- Added rack-link (messages), rack-player (playback shared by computer and Daisy), rack-send, and firmware/daisy. Engine blocks went from 48 to 32 samples to match the Daisy's audio.
+- Full program is 203 KB, so it needs the Daisy bootloader; a slower 119 KB build fits without it. Not run on a board.
+- USB keyboard directly on the Daisy left out until a board exists: its driver is unreleased.
+
+## 02:54 RackKit's own firmware support
+**User:** Explain how and where rackkit is being used
+**User:** Why couldn't we use the rackkit firmware?
+**Did:**
+- RackKit offers a C library build and a C++ example for one fixed processor on a Daisy Pod, not a patchable rack. A C++ (libDaisy) shell around our engine is possible and was not offered as a choice before.
+- Load estimate widened to 30-89 % for poly.json, from RackKit's measured 1-3 cycles per instruction.
+
+## 02:57 libDaisy, then milestone 6 start
+**User:** What does libDaisy provide?
+**Asked:** "I still suggest testing the Rust version on a board first and switching only if the bootloader or the KeyStep connection fails. Shall I commit the Daisy work as it is and start on the ESP32 program?"
+**User:** Yes
+**Did:**
+- Kept the Rust Daisy program; libDaisy stays the fallback for the bootloader or the USB keyboard. Committed milestone 5 and started looking into the ESP32 program.

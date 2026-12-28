@@ -1,7 +1,8 @@
 //! Fixed sizes and voltage conventions of the rack.
 
-/// Samples in one engine block: 1 ms at 48 kHz. It is also the delay of a feedback cable.
-pub const BLOCK: usize = 48;
+/// Samples in one engine block: 2/3 ms at 48 kHz. It is also the delay of a feedback cable. The
+/// Daisy asks for the same number at a time, so every block there has the same time to finish.
+pub const BLOCK: usize = 32;
 
 /// The most voices one cable carries.
 pub const VOICES: usize = 4;

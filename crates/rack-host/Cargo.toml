@@ -7,12 +7,8 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-rack-graph.workspace = true
+rack-player.workspace = true
 rackkit-core.workspace = true
 anyhow.workspace = true
-rtrb.workspace = true
 cpal = "0.18"
 midir = "0.11"
-
-[dev-dependencies]
-rack-modules.workspace = true

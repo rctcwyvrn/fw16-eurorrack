@@ -1,0 +1,16 @@
+[package]
+name = "rack-player"
+description = "no_std playback of a rack: commands while it plays, and the card's side of the link."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-graph.workspace = true
+rack-link.workspace = true
+rackkit-core.workspace = true
+rtrb.workspace = true
+
+[dev-dependencies]
+rack-modules.workspace = true

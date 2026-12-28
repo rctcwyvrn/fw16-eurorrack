@@ -31,7 +31,8 @@ pub struct ModuleEntry {
     /// The Daisy that runs the module. Reserved: the engine ignores it until there are two.
     #[serde(default)]
     pub chip: u8,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Always written: the format on the way to the card cannot leave a field out.
+    #[serde(default)]
     pub place: Option<Place>,
 }
 

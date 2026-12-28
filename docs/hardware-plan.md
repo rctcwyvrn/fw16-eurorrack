@@ -11,54 +11,56 @@ The order of work:
 
 ## Can one Daisy run the rack?
 
-Yes, going by an emulator. The rack's real engine was compiled for the Daisy's processor (Cortex-M7) and run in
-QEMU, which counts instructions exactly. It does not count clock cycles, so the percentages assume 1 to 1.6 cycles
-for each instruction. That range is a guess until a real board is measured.
+Probably. The rack's real engine was compiled for the Daisy's processor (Cortex-M7) and run in QEMU, which counts
+instructions exactly. It does not count clock cycles. RackKit has measured its own parts
+[on a Daisy Seed](https://rackkit.dev/guides/embedded-fit/) at about 1 to 3 cycles for each instruction, so the
+percentages use that range until our program runs on a board.
 
-The Daisy has 480,000 cycles for each block of 1 ms.
+The engine works in blocks of 32 samples, 2/3 ms. The Daisy has 320,000 cycles for each.
 
 | Patch | Instructions per block | Estimated load | Memory |
 | --- | --- | --- | --- |
-| `poly.json`, 4 voices held | 130,000 | 27–43 % | 30 KB |
-| `balcony.json` | 30,000 | 6–10 % | 16 KB |
-| `sequence.json` | 28,000 | 6–9 % | 13 KB |
+| `poly.json`, 4 voices held | 95,000 | 30–89 % | 30 KB |
+| `balcony.json` | 23,000 | 7–21 % | 16 KB |
+| `sequence.json` | 22,000 | 7–21 % | 13 KB |
 
-**Planning limit: 300,000 instructions per block.** It holds even at 1.6 cycles each. That is about twice
-`poly.json`, so one Daisy is enough to start with, and the second footprint stays empty.
+**Safe limit: 107,000 instructions per block,** which holds even at 3 cycles each. `poly.json` is just below it, so one
+Daisy is enough to start with, and the second footprint stays empty. The first measurement will probably raise the
+limit: the parts of RackKit that `poly.json` uses most, the oscillator and the filter, are near the fast end.
 
 What each module adds, for one voice (a module in a 4-voice cable costs four times this):
 
 | Module | Instructions per block |
 | --- | --- |
-| VCO | 3,700 with a steady pitch, 8,000 with a moving one |
-| VCF | 3,900 |
-| ADSR | 2,300–3,200 |
-| VCA | 2,000 |
-| Mixer | 5,900 |
-| LFO | 3,700 |
-| Sequencer | 4,300 |
-| Clock | 2,000 |
-| MIDI In, once for all voices | 20,600 |
-| Balcony | 11,600 |
-| Voice Sum, once | 2,300 |
-| Output, once | 5,100 |
+| VCO | 2,800 with a steady pitch, 5,600 with a moving one |
+| VCF | 2,900 |
+| ADSR | 1,800–2,400 |
+| VCA | 1,600 |
+| Mixer | 4,200 |
+| LFO | 2,800 |
+| Sequencer | 3,200 |
+| Clock | 1,600 |
+| MIDI In, once for all voices | 14,600 |
+| Balcony | 8,900 |
+| Voice Sum, once | 1,900 |
+| Output, once | 4,000 |
 
 MIDI In, Balcony and Mixer cost more than their jobs should. They are the first places to look if we run short.
 
-### The program may not fit the chip's own flash
+### The program does not fit the chip's own flash
 
-The Daisy's processor has 128 KB of flash inside, and a program normally goes there. The engine and all modules
-take 104 KB when built for speed and 68 KB when built for size, before the audio, serial and patch-reading code.
+The Daisy's processor has 128 KB of flash inside. The finished program takes 203 KB when built for speed. There are two
+builds (see `firmware/daisy/README.md`):
 
-- **First try:** build the modules for speed and everything else for size. Even fully built for size, `poly.json`
-  needs 189,000 instructions, which is still within the limit.
-- **If that is not enough:** the Daisy bootloader loads programs of up to 480 KB into fast memory. Its documents
-  cover C++; using it from Rust is unproven, so it needs a small test.
+- **Normal, for speed:** the Daisy bootloader copies it into fast memory. There is room for 256 KB. The bootloader is
+  made for C++ programs; that it also starts this one is not proven yet.
+- **Small, without the bootloader:** 119 KB, so it fits, but it needs about 75 % more instructions. It is for the first
+  test of a new board, and it leaves little room for more modules.
 
 ### Test on the first board
 
-Play each patch in `patches/` for 10 seconds, measure cycles with the processor's own cycle counter, and send the
-average and the worst block over USB. The result replaces the estimates above.
+Send each patch in `patches/` with `rack-send`. The program measures itself with the processor's own cycle counter, and
+`rack-send` shows the average and the worst block. The result replaces the estimates above.
 
 ## Which Daisy
 
@@ -144,22 +146,22 @@ Leave these ESP32 pins free: 0, 3, 45, 46 (read at start-up), 19, 20 (USB), 26 t
 The Daisy has a second USB port on pins 36 and 37 that can act as the computer's side of the cable. The ESP32 can't
 take this job, because its only USB port is busy with the laptop.
 
-This is the least proven part of the plan. The Rust library for it, `embassy-usb-host`, is at version 0.1.0, and
-recent reports show that it still has bugs on this family of chips. Test it early on the desk. The fallback is a
-MAX3421E USB chip on the ESP32, for example [Adafruit 5858](https://www.adafruit.com/product/5858) for $14.95.
+This is the least proven part of the plan, and the Daisy's program does not do it yet. The driver for this job only
+exists in the unreleased version of the Rust library, so it is best written when it can be tried on a board. The
+fallback is a MAX3421E USB chip on the ESP32, for example [Adafruit 5858](https://www.adafruit.com/product/5858) for
+$14.95. Until then a USB keyboard can play the card through the computer (`rack-send`).
 
 ## How a patch reaches the Daisy
 
 - The rack window sends the patch over USB to the ESP32, which stores it and passes it to the Daisy. After a restart
   the ESP32 sends the stored patch again, so the card can play without the window.
-- The serial link runs at 1 Mbit/s, and `poly.json` is about 1.5 KB, so a patch takes about 15 ms. A switch or knob
-  message of 8 bytes takes 0.08 ms.
-- Each message has a start byte, a type, a length, its data and a checksum. The types are: patch, knob value, switch,
-  MIDI, and the answers "accepted", "refused, with the reason" and "load of the processor".
+- The serial link runs at 1 Mbit/s. `poly.json` takes 422 bytes, so it arrives in about 4 ms.
+- Each message has a checksum and ends with a zero byte, which appears nowhere else. After a damaged message the receiver
+  is in step again at the next zero.
 - The Daisy builds the new engine beside the old one and fades over, as the rack window does. A refused patch leaves
   the old one playing.
-- The message format goes into its own `no_std` crate that the window, the ESP32 and the Daisy share. Its tests run
-  on the computer.
+- The messages are in the crate `rack-link`, which the computer, the ESP32 and the Daisy share.
+- The Daisy also takes the same messages over its own USB socket, so the desk needs no ESP32 at first.
 
 ## Tools
 
@@ -182,9 +184,9 @@ The bay facts come from the notes in `~/code/fw16/fpga/bay`. None of them has be
    adapter cable.
 2. **Power.** The bay stays off until the card has two ID resistors (probably 330 kΩ) and a small memory chip that
    describes it. According to the laptop's firmware source, the 5 V rail then stays on while the laptop sleeps, and
-   perhaps when it is shut down; playing with the lid closed depends on this. That rail gives 2.5 A,
-   which should be plenty even with a USB keyboard on it, so the 7–20 V rail isn't needed. The USB socket needs its own
-   current limit. Measure the real current on the desk.
+   perhaps when it is shut down; playing with the lid closed depends on this. That rail gives 2.5 A, which should be
+   plenty even with a USB keyboard on it, so the 7–20 V rail isn't needed. The USB socket needs its own current limit.
+   Measure the real current on the desk.
 3. **Updates inside the bay.** The bay's single USB 2.0 port goes to the ESP32, so Daisy updates must travel over the
    serial link. The Daisy's built-in installer uses its own USB socket, which can't be reached inside the bay, so this
    update path must be proven on the desk first.
@@ -200,8 +202,7 @@ The bay facts come from the notes in `~/code/fw16/fpga/bay`. None of them has be
 - [Daisy Seed3 datasheet](https://daisy.nyc3.cdn.digitaloceanspaces.com/products/seed3/Daisy_Seed3_datasheet.pdf) v2.2
   and [documentation](https://docs.daisy.audio/hardware/Seed3/)
 - [daisy-embassy 0.3.0](https://docs.rs/crate/daisy-embassy/0.3.0/source/README.md)
-- [Daisy bootloader guide](https://electro-smith.github.io/libDaisy/md_doc_2md_2__a7___getting-_started-_daisy-_bootloader.html),
-  read through search results because the page was offline on 2026-12-27
+- [Daisy bootloader guide](https://github.com/daisyaudio/libDaisy/blob/master/doc/md/_a7_Getting-Started-Daisy-Bootloader.md)
 - [ESP32-S3-DevKitC-1 v1.1 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)
 - [Espressif's Rust builds](https://github.com/esp-rs/rust-build/releases)
 - Adafruit prices from its public catalogue, 2026-12-27

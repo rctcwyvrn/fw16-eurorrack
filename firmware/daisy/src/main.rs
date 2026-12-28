@@ -1,0 +1,69 @@
+//! The Daisy's program: it plays patches that arrive over USB or from the ESP32.
+//!
+//! The sound runs in an interrupt. Everything else runs below it and may take its time.
+#![no_std]
+#![no_main]
+
+extern crate alloc;
+
+mod audio;
+mod esp32;
+mod listener;
+mod memory;
+mod meter;
+mod panic;
+mod takeover;
+mod usb;
+
+use daisy_embassy::new_daisy_board;
+use defmt_rtt as _;
+use embassy_executor::{InterruptExecutor, Spawner};
+use embassy_stm32::interrupt;
+use embassy_stm32::interrupt::{InterruptExt, Priority};
+use embassy_sync::mutex::Mutex;
+use rack_modules::CATALOG;
+use rack_player::Card;
+use static_cell::StaticCell;
+
+use listener::{Listener, SharedCard};
+
+const SAMPLE_RATE: f32 = 48_000.0;
+
+/// Plays until another patch arrives (build.rs).
+const FIRST_PATCH: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/first.bin"));
+
+static SOUND: InterruptExecutor = InterruptExecutor::new();
+static CARD: StaticCell<SharedCard> = StaticCell::new();
+
+/// The program does not use this serial port, so its interrupt is free to run the sound.
+#[interrupt]
+unsafe fn UART4() {
+    // SAFETY: only the interrupt that `start` was given calls this
+    unsafe { SOUND.on_interrupt() }
+}
+
+#[embassy_executor::main]
+async fn main(spawner: Spawner) {
+    let mut core = cortex_m::Peripherals::take().expect("nothing took them before");
+    takeover::clean(&mut core);
+    memory::init(&mut core);
+    meter::init(&mut core);
+    let p = embassy_stm32::init(daisy_embassy::default_rcc());
+    let mut board = new_daisy_board!(p);
+
+    let (card, blocks) = Card::new(CATALOG, SAMPLE_RATE);
+    let card = CARD.init(Mutex::new(card));
+
+    interrupt::UART4.set_priority(Priority::P6);
+    let sound = SOUND.start(interrupt::UART4);
+    sound.spawn(audio::play(board.audio_peripherals, blocks).expect("it starts once"));
+
+    Listener::new(card).hear(FIRST_PATCH).await;
+    spawner.spawn(usb::listen(board.usb_peripherals, card).expect("it starts once"));
+    let (send, receive) = (board.pins.d13, board.pins.d14);
+    spawner.spawn(esp32::listen(p.USART1, send, receive, card).expect("it starts once"));
+
+    // on: the program runs
+    board.user_led.on();
+    core::future::pending::<()>().await;
+}

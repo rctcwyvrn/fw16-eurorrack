@@ -14,7 +14,7 @@ fn load(name: &str) -> Engine {
 /// The peak of two seconds.
 fn peak(engine: &mut Engine) -> f32 {
     let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
-    (0..2000).fold(0.0, |peak, _| {
+    (0..2 * 48_000 / BLOCK).fold(0.0, |peak, _| {
         engine.process(&mut left, &mut right);
         rig::peak(&left).max(rig::peak(&right)).max(peak)
     })

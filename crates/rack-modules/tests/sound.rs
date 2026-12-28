@@ -10,13 +10,11 @@ fn render(patch: &Patch) -> Vec<f32> {
     let mut engine = Engine::new(patch, CATALOG, SAMPLE_RATE as f32).unwrap();
     let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
     let mut sound = Vec::new();
-    for block in 0..1100 {
+    while sound.len() < SAMPLE_RATE * 11 / 10 {
         engine.process(&mut left, &mut right);
-        if block >= 100 {
-            sound.extend_from_slice(&left);
-        }
+        sound.extend_from_slice(&left);
     }
-    sound
+    sound.split_off(SAMPLE_RATE / 10)
 }
 
 fn set(patch: &mut Patch, module: u16, key: &str, value: f32) {

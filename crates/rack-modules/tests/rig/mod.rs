@@ -46,11 +46,11 @@ impl Rig {
 pub struct Playing(pub Engine);
 
 impl Playing {
-    /// Plays blocks of 1 ms and returns the volts of both probes, with all voices added.
+    /// Plays at least `ms` and returns the volts of both probes, with all voices added.
     pub fn both(&mut self, ms: usize) -> (Vec<f32>, Vec<f32>) {
         let (mut all_left, mut all_right) = (Vec::new(), Vec::new());
         let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
-        for _ in 0..ms {
+        for _ in 0..(ms * 48).div_ceil(BLOCK) {
             self.0.process(&mut left, &mut right);
             all_left.extend(left.map(|sample| sample * 5.0 * VOICES));
             all_right.extend(right.map(|sample| sample * 5.0 * VOICES));

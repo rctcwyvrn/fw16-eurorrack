@@ -1,0 +1,41 @@
+# The Daisy's program
+
+It plays patches that arrive over the Daisy's own USB socket or from the ESP32. **It has not run on a real board yet.**
+It is made for the Daisy Seed3; add `--no-default-features --features seed_1_2` for a Seed Rev7.
+
+## The first test of a new board
+
+Connect the Daisy over USB, and pins 18, 19 and 20 to the speakers as in [the plan](../../docs/hardware-plan.md#wiring).
+Turn the speakers down.
+
+1. Put the Daisy into its installer: hold BOOT, press and release RESET, release BOOT.
+2. In this folder, inside `nix-shell ../../shell.nix`:
+
+   ```sh
+   cargo run --profile small --features alone
+   ```
+
+3. The light on the board goes on, and `patches/sequence.json` plays by itself. A fast blinking light means that the
+   program stopped with an error.
+4. In the main folder, play something else. A MIDI keyboard on the computer plays along:
+
+   ```sh
+   cargo run -p rack-send -- patches/poly.json
+   ```
+
+It shows how busy the Daisy is once a second. Above 100 % the sound breaks up.
+
+## The normal program
+
+It is faster but too big for the chip's own flash, so the Daisy bootloader has to load it.
+
+1. Once for each board: put the Daisy into its installer as above, and run `./install-bootloader.sh`.
+2. Press RESET, and then BOOT while the light pulses. The bootloader now waits.
+3. `cargo run --release`
+
+## Not there yet
+
+- A USB keyboard directly on the Daisy (pins 36 and 37).
+- The program for the ESP32: switches, knobs, lights and round MIDI.
+- A patch that needs more memory than the 256 KB for engines stops the program. `poly.json` needs 30 KB, twice while it
+  changes.
