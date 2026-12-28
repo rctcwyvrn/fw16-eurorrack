@@ -22,6 +22,7 @@ fn patches() -> Vec<Patch> {
 fn every_message_arrives_unchanged() {
     let mut messages = vec![
         ToCard::Hello,
+        ToCard::Install,
         ToCard::Load,
         ToCard::Param { module: 300, key: "cutoff".into(), value: 1234.5 },
         ToCard::Midi(Midi::new(&[0x90, 60, 0]).unwrap()),

@@ -7,14 +7,20 @@ use anyhow::{Context, Result, bail};
 use rack_graph::Patch;
 use rack_host::midi;
 use rack_link::{FromCard, Load, Midi, ToCard};
-use rack_send::{Port, send_patch};
+use rack_send::{Port, send_patch, start_installer};
 
-const USAGE: &str = "usage: rack-send PATCH.json [--port PATH]\n\n\
+const USAGE: &str = "usage: rack-send PATCH.json [--port PATH]\n       \
+    rack-send --install [--port PATH]\n\n\
+    --install restarts the card so that it waits for a new program.\n\
     Without --port it looks for the card. PATH is for example /dev/ttyACM0.";
 
 fn main() -> Result<()> {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let (path, port) = match arguments.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["--install"] => return start_installer(None),
+        ["--install", "--port", port] | ["--port", port, "--install"] => {
+            return start_installer(Some(port));
+        }
         [path] if !path.starts_with('-') => (path, None),
         [path, "--port", port] | ["--port", port, path] => (path, Some(port)),
         _ => bail!("{USAGE}"),

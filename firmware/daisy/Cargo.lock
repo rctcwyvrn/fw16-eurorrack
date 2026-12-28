@@ -924,10 +924,14 @@ dependencies = [
  "embassy-time",
  "embassy-usb",
  "embedded-alloc",
+ "embedded-io-async 0.7.0",
+ "embedded-storage",
  "rack-graph",
  "rack-link",
+ "rack-memory",
  "rack-modules",
  "rack-player",
+ "rackkit-core",
  "serde_json",
  "static_cell",
 ]
@@ -949,6 +953,15 @@ dependencies = [
  "postcard",
  "rack-graph",
  "serde",
+]
+
+[[package]]
+name = "rack-memory"
+version = "0.1.0"
+dependencies = [
+ "embedded-storage",
+ "rack-graph",
+ "rack-link",
 ]
 
 [[package]]

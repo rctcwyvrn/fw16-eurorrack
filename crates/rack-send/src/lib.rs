@@ -6,7 +6,7 @@ use anyhow::{Result, bail};
 use rack_graph::Patch;
 use rack_link::{FromCard, ToCard};
 
-pub use port::Port;
+pub use port::{Port, start_installer};
 
 /// Plays a patch on the card.
 pub fn send_patch(port: &mut Port, patch: Patch) -> Result<()> {

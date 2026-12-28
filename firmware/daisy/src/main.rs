@@ -1,4 +1,4 @@
-//! The Daisy's program: it plays patches that arrive over USB.
+//! The Daisy's program: it plays patches that arrive over USB, and keeps the last one.
 //!
 //! The sound runs in an interrupt. Everything else runs below it and may take its time.
 #![no_std]
@@ -9,11 +9,15 @@ extern crate alloc;
 mod audio;
 mod catalog;
 mod external;
+mod flash;
 mod heaps;
+mod installer;
+mod keeper;
 mod listener;
 mod memory;
 mod meter;
 mod panic;
+mod round_midi;
 mod takeover;
 mod usb;
 
@@ -23,15 +27,18 @@ use embassy_executor::{InterruptExecutor, Spawner};
 use embassy_stm32::interrupt;
 use embassy_stm32::interrupt::{InterruptExt, Priority};
 use embassy_sync::mutex::Mutex;
+use rack_link::{Decoder, FromCard, ToCard};
+use rack_memory::Memory;
 use rack_player::Card;
 use static_cell::StaticCell;
 
 use catalog::CATALOG;
-use listener::{Listener, SharedCard};
+use flash::PatchFlash;
+use listener::SharedCard;
 
 const SAMPLE_RATE: f32 = 48_000.0;
 
-/// Plays from the start (build.rs), so a Daisy on its own makes sound.
+/// Plays if no patch is stored (build.rs), so a new Daisy makes sound by itself.
 const FIRST_PATCH: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/first.bin"));
 
 static SOUND: InterruptExecutor = InterruptExecutor::new();
@@ -66,9 +73,26 @@ async fn main(spawner: Spawner) {
     sound.spawn(audio::play(board.audio_peripherals, blocks).expect("it starts once"));
 
     spawner.spawn(usb::listen(board.usb_peripherals, card).expect("it starts once"));
+    let midi = round_midi::listen(p.USART1, board.pins.d13, board.pins.d14, card);
+    spawner.spawn(midi.expect("it starts once"));
+
+    let (memory, stored) = Memory::open(PatchFlash::new(board.flash));
+    spawner.spawn(keeper::keep(memory).expect("it starts once"));
 
     // on: the program runs
     board.user_led.on();
-    Listener::new(card).hear(FIRST_PATCH).await;
+    // Without the memory chip an echo in the stored patch would stop the program, at every start.
+    let stored = stored.filter(|_| external.is_some() || cfg!(feature = "alone"));
+    for patch in stored.map(ToCard::Patch).into_iter().chain(first_patch()) {
+        // refused if another program stored it, which knew more modules
+        if card.lock().await.hear(patch, meter::take) == Some(FromCard::Accepted) {
+            break;
+        }
+    }
     core::future::pending::<()>().await;
+}
+
+fn first_patch() -> Option<ToCard> {
+    let mut decoder = Decoder::new();
+    FIRST_PATCH.iter().find_map(|byte| decoder.push(*byte))?.ok()
 }

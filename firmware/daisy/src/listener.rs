@@ -1,10 +1,10 @@
 use alloc::vec::Vec;
 use embassy_sync::blocking_mutex::raw::NoopRawMutex;
 use embassy_sync::mutex::Mutex;
-use rack_link::{Decoder, ToCard, encode};
+use rack_link::{Decoder, FromCard, ToCard, encode};
 use rack_player::Card;
 
-use crate::meter;
+use crate::{installer, keeper, meter};
 
 /// The card, shared by the lines that lead to it. They all run at the same priority.
 pub type SharedCard = Mutex<NoopRawMutex, Card>;
@@ -26,7 +26,15 @@ impl Listener {
         for byte in bytes {
             // a damaged message gets no answer, so the sender knows to repeat it
             if let Some(Ok(message)) = self.decoder.push(*byte) {
+                let patch = match &message {
+                    ToCard::Install => installer::start(),
+                    ToCard::Patch(patch) => Some(patch.clone()),
+                    _ => None,
+                };
                 let answer = self.card.lock().await.hear(message, meter::take);
+                if let (Some(patch), Some(FromCard::Accepted)) = (patch, &answer) {
+                    keeper::NEWEST.signal(patch);
+                }
                 answers.extend(answer.iter().flat_map(encode));
             }
         }

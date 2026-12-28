@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// Both ends must have the same version: the messages carry no description of their layout. Raise
 /// it when a message or the patch format changes.
-pub const LINK_VERSION: u16 = 3;
+pub const LINK_VERSION: u16 = 4;
 
 /// What the card can be told. It answers each message except the ones for playing, which are
 /// too frequent for that.
@@ -12,6 +12,9 @@ pub const LINK_VERSION: u16 = 3;
 pub enum ToCard {
     /// Asks for [`FromCard::Hello`]. Its layout never changes, so any two versions can greet.
     Hello,
+    /// The card restarts and waits for a new program. Like `Hello` it never changes, because the
+    /// program that it replaces may be older. There is no answer: the card is gone.
+    Install,
     /// Play this patch.
     Patch(Patch),
     /// Asks for [`FromCard::Load`].

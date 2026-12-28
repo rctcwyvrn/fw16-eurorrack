@@ -34,6 +34,7 @@ pub fn init(core: &mut Peripherals, external: Option<usize>) {
         }
         // the audio hardware does not see the processor's cache, so its memory must stay out of it
         region(core, 1, DMA_START, NOT_CACHED | SHARED | SIZE_512K);
+        region(core, 2, crate::installer::WISHES, NOT_CACHED | SHARED | SIZE_4K);
         core.MPU.ctrl.write(ENABLE | DEFAULT_ELSEWHERE);
     }
     cortex_m::asm::dsb();
@@ -47,6 +48,7 @@ const NOT_CACHED: u32 = 0b001 << 19;
 const CACHED: u32 = 0b11 << 16;
 const SHARED: u32 = 1 << 18;
 /// A size of 2^n bytes is the number n - 1.
+const SIZE_4K: u32 = 11 << 1;
 const SIZE_512K: u32 = 18 << 1;
 const SIZE_64M: u32 = 25 << 1;
 const ENABLE: u32 = 1;

@@ -162,8 +162,9 @@ for $14.95. Until then a USB keyboard can play the card through the computer (`r
   one and fades over. A refused patch leaves the old one playing.
 - Each message has a checksum and ends with a zero byte, which appears nowhere else. After a damaged message the receiver
   is in step again at the next zero.
-- **Not built yet:** the Daisy keeps the last patch in its flash chip and plays it after a start. The crate `rack-memory`
-  does the storing. If the power fails in the middle, the patch before it is still there.
+- The Daisy keeps the last patch in its flash chip and plays it after a start. It stores a patch after 5 seconds of
+  playing, so one that stops the program does not come back. If the power fails in the middle, the patch before it is
+  still there.
 
 ## Tools
 
@@ -198,9 +199,9 @@ for $14.95. Until then a USB keyboard can play the card through the computer (`r
 4. **The USB cable inside.** The bay has one USB 2.0 port for the laptop. The Daisy's USB-C socket is not on its pins, so
    a short cable has to lead there from the board. Whether a plug fits beside the Daisy and under the ceiling is not
    checked.
-5. **Updates inside the bay.** With that cable the laptop can install programs directly, but the Daisy goes into its
-   installer only with its buttons or when the running program asks for it. So our program needs a command for that, and
-   a broken program would mean taking the card out. Prove it on the desk.
+5. **Updates inside the bay.** With that cable the laptop can install programs directly. The running program goes into
+   its installer when the computer asks. After a broken program the bootloader still listens for 2 seconds after each
+   start, so switching the bay off and on should be enough. Prove both on the desk without touching the buttons.
 6. **Height.** 7.8 mm above the board and about 1.4 mm below it, less near the rear edge. The Seed3 fits when soldered
    flat.
 7. **Noise.** The laptop's power may be audible. Listen for a hum on the desk with the laptop charging; the bay board

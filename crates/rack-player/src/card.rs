@@ -47,6 +47,8 @@ impl Card {
         while self.retired.pop().is_ok() {}
         match message {
             ToCard::Hello => return Some(FromCard::Hello { link_version: LINK_VERSION }),
+            // the hardware's part, and this one knows no hardware
+            ToCard::Install => {}
             ToCard::Load => return Some(FromCard::Load(load())),
             ToCard::Patch(patch) => {
                 return Some(match self.play(&patch) {

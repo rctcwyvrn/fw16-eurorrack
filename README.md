@@ -28,7 +28,7 @@ The crates:
 - `crates/rack-graph`: the patch format and the engine. It is `no_std`, so it can also run on the Daisy.
 - `crates/rack-modules`: the modules, one per file.
 - `crates/rack-player`: changing the patch while it plays, and the card's answers to messages. Also `no_std`.
-- `crates/rack-memory`: keeping a patch without power. The Daisy does not use it yet. Also `no_std`.
+- `crates/rack-memory`: keeping a patch without power. Also `no_std`.
 - `crates/rack-link`: the messages between the computer and the Daisy. Also `no_std`.
 - `crates/rack-host`: sound output and MIDI input on the computer.
 - `crates/rack-app`: the rack window.

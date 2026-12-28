@@ -11,6 +11,8 @@ const PORTS: &str = "/dev/serial/by-id";
 /// The name that the Daisy's program gives itself.
 const NAME: &str = "Framework_16_rack";
 
+const NO_CARD: &str = "no card found; is its USB cable connected?";
+
 /// Loading a big patch takes the card a moment.
 const PATIENCE: Duration = Duration::from_secs(3);
 /// The card may still be starting, and then the first question gets lost.
@@ -36,16 +38,11 @@ impl Port {
                 Err(reason) => problem = problem.or(Some(reason.context(path))),
             }
         }
-        Err(problem.unwrap_or_else(|| anyhow!("no card found; is its USB cable connected?")))
+        Err(problem.unwrap_or_else(|| anyhow!(NO_CARD)))
     }
 
     fn greet(path: &str) -> Result<Self> {
-        // a USB serial port ignores the speed
-        let serial = serialport::new(path, 1_000_000)
-            .timeout(Duration::from_millis(50))
-            .open()
-            .with_context(|| format!("cannot open {path}"))?;
-        let mut port = Self { serial, decoder: Decoder::new() };
+        let mut port = Self::connect(path)?;
         let mut answer = None;
         for _ in 0..GREETINGS {
             port.send(&ToCard::Hello)?;
@@ -62,6 +59,15 @@ impl Port {
             ),
             other => bail!("the card gave an odd answer: {other:?}"),
         }
+    }
+
+    fn connect(path: &str) -> Result<Self> {
+        // a USB serial port ignores the speed
+        let serial = serialport::new(path, 1_000_000)
+            .timeout(Duration::from_millis(50))
+            .open()
+            .with_context(|| format!("cannot open {path}"))?;
+        Ok(Self { serial, decoder: Decoder::new() })
     }
 
     pub fn send(&mut self, message: &ToCard) -> Result<()> {
@@ -92,6 +98,19 @@ impl Port {
             }
         }
         Ok(None)
+    }
+}
+
+/// Restarts the card into its installer. Its program may be older than this one, so the versions do
+/// not matter.
+pub fn start_installer(path: Option<&str>) -> Result<()> {
+    let path = path.map(str::to_owned).or_else(|| find().into_iter().next()).context(NO_CARD)?;
+    let mut port = Port::connect(&path)?;
+    port.send(&ToCard::Install)?;
+    // the restart cuts the connection
+    match port.hear(PATIENCE) {
+        Err(_) => Ok(()),
+        Ok(_) => bail!("the card did not restart"),
     }
 }
 

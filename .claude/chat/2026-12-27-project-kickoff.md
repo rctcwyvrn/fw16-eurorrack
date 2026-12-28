@@ -196,3 +196,11 @@ Also would it make sense to have multiple Daisys what does it add?
 - Removed hardware/, firmware/esp32, crates/rack-panel (its patch storage lives on as crates/rack-memory), nix/espressif-rust.nix and the Balcony module with its strip.
 - New module MIDI Pads (16 gates, pitch, gate, velocity); pads.json and drums.json use it; the computer's keys play it. Rewrote docs/hardware-plan.md.
 - All tests pass and both Daisy builds fit. Not committed.
+
+## 11:13 Round MIDI, stored patch, installer command
+**User:** yes
+**Asked:** Shall I commit this to the local repo and then build those three things for the Daisy?
+**Did:**
+- Committed the removal and MIDI Pads as d268d24.
+- Daisy: round MIDI on pin 15 (round_midi.rs), the last patch is stored after 5 s of playing (flash.rs, keeper.rs), `rack-send --install` restarts it into its installer (installer.rs) and install.sh uses it. LINK_VERSION 4.
+- 109 tests pass, all Daisy builds fit; nothing tried on a board. Not committed.

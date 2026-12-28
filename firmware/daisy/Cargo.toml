@@ -19,6 +19,7 @@ alone = []
 [dependencies]
 rack-graph = { path = "../../crates/rack-graph" }
 rack-link = { path = "../../crates/rack-link" }
+rack-memory = { path = "../../crates/rack-memory" }
 rack-modules = { path = "../../crates/rack-modules" }
 rack-player = { path = "../../crates/rack-player" }
 # Pinned exactly: the pieces have to fit together, and nobody can test an update without a board.
@@ -29,9 +30,12 @@ embassy-futures = "0.1.2"
 embassy-sync = "=0.8.0"
 embassy-time = "=0.5.2"
 embassy-usb = "=0.6.0"
+embedded-io-async = "0.7"
 cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
 cortex-m-rt = { version = "0.7", features = ["device", "set-sp", "set-vtor"] }
 embedded-alloc = "0.6"
+embedded-storage = "0.3"
+rackkit-core = { version = "=0.1.1", default-features = false }
 static_cell = "2.1"
 # daisy-embassy logs with defmt, which needs somewhere to write. Nobody has to read it.
 defmt-rtt = "1"
