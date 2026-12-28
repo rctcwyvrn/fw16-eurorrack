@@ -1,0 +1,12 @@
+[package]
+name = "rack-memory"
+description = "no_std storage of one patch in flash, safe against a power failure."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-graph.workspace = true
+rack-link.workspace = true
+embedded-storage = "0.3"

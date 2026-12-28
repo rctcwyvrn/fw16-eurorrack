@@ -3,7 +3,7 @@ name = "rack-daisy"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-only"
-description = "The Daisy's program: plays patches that arrive over USB or from the ESP32."
+description = "The Daisy's program: plays patches that arrive over USB."
 
 # A workspace of its own: it is built for another processor.
 [workspace]
@@ -32,7 +32,6 @@ embassy-usb = "=0.6.0"
 cortex-m = { version = "0.7.7", features = ["critical-section-single-core"] }
 cortex-m-rt = { version = "0.7", features = ["device", "set-sp", "set-vtor"] }
 embedded-alloc = "0.6"
-embedded-io-async = "0.7"
 static_cell = "2.1"
 # daisy-embassy logs with defmt, which needs somewhere to write. Nobody has to read it.
 defmt-rtt = "1"

@@ -1,12 +1,22 @@
 # Hardware plan
 
-Written 2026-12-27. This is a plan: nothing in it has been bought, wired or run on a real board. Prices are
-snapshots without shipping and tax.
+Written 2026-12-27, changed 2026-12-28: no switches, knobs or lights on the card, and no ESP32. Nothing in it has been
+bought, wired or run on a real board. Prices are snapshots without shipping and tax.
+
+The card is a Daisy with sockets at the back of the laptop. It is played with MIDI, and it works without the laptop's
+help as long as the bay has power.
+
+```
+laptop ──USB── Daisy Seed3 ──┬── headphone amplifier ── headphones, with a volume knob
+                  │          └── line out
+                  ├── USB socket: a Korg nano
+                  └── round MIDI, 3.5 mm: an Arturia KeyStep
+```
 
 The order of work:
 
 1. **Desk, sound only:** one Daisy Seed3 on a breadboard plays a patch.
-2. **Desk, complete:** an ESP32-S3 adds switches, knobs, lights and MIDI, and passes patches on to the Daisy.
+2. **Desk, complete:** round MIDI and the USB keyboard socket.
 3. **Bay board:** a PCB with the same parts, after the open questions at the end are settled.
 
 ## Can one Daisy run the rack?
@@ -21,11 +31,11 @@ The engine works in blocks of 32 samples, 2/3 ms. The Daisy has 320,000 cycles f
 | Patch | Instructions per block | Estimated load | Memory |
 | --- | --- | --- | --- |
 | `poly.json`, 4 voices held | 95,000 | 30–89 % | 30 KB |
-| `balcony.json` | 23,000 | 7–21 % | 16 KB |
+| `pads.json` | 21,000 | 6–19 % | 16 KB |
 | `sequence.json` | 22,000 | 7–21 % | 13 KB |
 
 **Safe limit: 107,000 instructions per block,** which holds even at 3 cycles each. `poly.json` is just below it, so one
-Daisy is enough to start with, and the second footprint stays empty. The first measurement will probably raise the
+Daisy is enough to start with. The board gets a place for a second one, which stays empty. The first measurement will probably raise the
 limit: the parts of RackKit that `poly.json` uses most, the oscillator and the filter, are near the fast end.
 
 What each module adds, for one voice (a module in a 4-voice cable costs four times this):
@@ -53,20 +63,20 @@ What each module adds, for one voice (a module in a 4-voice cable costs four tim
 | Echo, once | 7,000 |
 | Reverb, once | 35,600 |
 | MIDI In, once for all voices | 14,600 |
-| Balcony | 8,900 |
+| MIDI Pads | 6,900 |
 | Voice Sum, once | 1,900 |
 | Output, once | 4,000 |
 
-MIDI In, Balcony and Mixer cost more than their jobs should. They are the first places to look if we run short.
+MIDI In, MIDI Pads and Mixer cost more than their jobs should. They are the first places to look if we run short.
 
 ### The program does not fit the chip's own flash
 
-The Daisy's processor has 128 KB of flash inside. The finished program takes 294 KB when built for speed, and
+The Daisy's processor has 128 KB of flash inside. The finished program takes 284 KB when built for speed, and
 about 10 KB more for each new module. There are two builds (see `firmware/daisy/README.md`):
 
 - **Normal, for speed:** the Daisy bootloader copies it into fast memory. There is room for 327 KB. The bootloader is
   made for C++ programs; that it also starts this one is not proven yet.
-- **Small, without the bootloader:** 115 KB of the 131 KB. It needs about 75 % more instructions, and it knows only the
+- **Small, without the bootloader:** 116 KB of the 131 KB. It needs about 75 % more instructions, and it knows only the
   modules of `sequence.json` and `poly.json`. It is for the first test of a new board.
 
 ### Echo and reverb need the memory chip
@@ -101,140 +111,102 @@ Step 1, about $48. Buy this first: it proves that the engine makes sound on a re
 | 3.5 mm stereo jack for a breadboard | $0.95 | [Adafruit 1699](https://www.adafruit.com/product/1699) |
 | Jumper wires, short and long | $5.90 | [Adafruit 759](https://www.adafruit.com/product/759) and [1957](https://www.adafruit.com/product/1957) |
 
-Step 2, about $87 more.
+Step 2, about $9 more.
 
 | Part | Price | Notes |
 | --- | --- | --- |
-| ESP32-S3-DevKitC-1, any memory size | about $15 | DigiKey, Mouser or Amazon. Adafruit no longer sells it |
-| Key grid with a light under each key | $29.95 | [Adafruit 5157](https://www.adafruit.com/product/5157), 5 × 6 keys; snap off 3 rows of 6 and use 16 |
-| Key switches, 2 packs of 10 | $13.90 | [Adafruit 4953](https://www.adafruit.com/product/4953) or any MX type |
-| See-through keycaps, 2 packs of 10 | $9.90 | [Adafruit 4956](https://www.adafruit.com/product/4956) |
-| 10K potentiometers, 4 | $3.80 | [Adafruit 562](https://www.adafruit.com/product/562) |
 | MIDI board with isolated 3.3 V input | $6.95 | [Adafruit 4740](https://www.adafruit.com/product/4740). Round 5-pin sockets; has places for 3.5 mm ones |
-| USB-A socket with loose wires, for a USB keyboard | $1.95 | [Adafruit 4449](https://www.adafruit.com/product/4449) |
-| Second breadboard | $5.95 | as above |
+| USB-A socket with loose wires, for the Korg nano | $1.95 | [Adafruit 4449](https://www.adafruit.com/product/4449). It also needs 5 V, for example from an old USB cable cut open |
 
-Also needed: a soldering iron, two USB cables that carry data (USB-C for the Seed3), and **powered speakers or an
-audio interface**. The Daisy's output is line level; headphones need an amplifier, which the bay board will have.
+Also needed: a soldering iron, a USB-C cable that carries data, and **powered speakers or an audio interface**. The
+Daisy's output is line level; headphones need an amplifier, which the bay board will have.
 
-The card takes a keyboard both ways, without the laptop's help: a round MIDI socket and a USB-A socket. The keyboard
-to test with is an Arturia KeyStep, which has both. Its round MIDI cable carries no power, so it then also needs a USB
-charger or its own adapter. Over the USB socket, one cable carries its notes and its power.
+## What plays the card
 
-The desk uses full-size MX switches because the ready-made low-profile boards were out of stock. The balcony itself
-would use low-profile Kailh Choc switches.
+- **A Korg nano, over USB.** Which one is not decided. All of them have only USB.
+  - nanoKONTROL: any knob in the rack can follow a MIDI knob, and the patch stores that. No module reads its buttons
+    yet, because they send controllers and not notes.
+  - nanoPAD: the module MIDI Pads turns 16 notes into 16 gates. Its first note may have to be set to match.
+  - nanoKEY: the module MIDI In.
+- **An Arturia KeyStep, over round MIDI.** That cable carries no power, so it also needs a USB charger or its adapter.
+- Two USB devices at once need a hub, which the first version will not support.
 
 ## Wiring
 
-```
-laptop ──USB── ESP32-S3 ──serial── Daisy Seed3 ── line out ── speakers
-                  │                    │
-   switches, lights, knobs,       USB-A socket for a keyboard,
-   round MIDI socket              and its own USB for installs and tests
-```
-
-On the desk each board gets power from its own USB cable. Join their grounds, but not their 5 V.
+On the desk the Daisy gets its power from its own USB cable.
 
 | Daisy pin | Goes to |
 | --- | --- |
-| 14 (D13, sends) | ESP32 GPIO 18 |
-| 15 (D14, receives) | ESP32 GPIO 17 |
+| 15 (D14, receives) | MIDI board RX |
 | 18, 19 (audio out left, right) | jack tip, ring |
 | 20 (audio ground) | jack sleeve, and pin 40 |
-| 40 (ground) | ESP32 ground |
 | 36 (D29), 37 (D30) | USB-A socket D−, D+ |
+| 38 (3.3 V out) | MIDI board power |
+| 40 (ground) | the ground of everything |
 
-The USB-A socket gets its 5 V from the ESP32 board's 5V pin and its ground from the common ground.
+The USB-A socket's 5 V must come from somewhere else: pin 39 (VIN) only takes power in. Join the grounds, but do not
+connect that 5 V to the Daisy.
 
-| ESP32-S3 pin | Goes to |
-| --- | --- |
-| GPIO 1, 2, 4, 5 | the middle pins of the 4 knobs; their outer pins go to 3.3 V and ground |
-| GPIO 6 to 11 | the 6 key columns, from the left (they read) |
-| GPIO 12, 13, 14 | the 3 key rows, from the top (they send) |
-| GPIO 16 | MIDI board RX |
-| GPIO 17, 18 | the Daisy, as above |
-| GPIO 21 | the lights' data input, at the right end of the top row |
-| 3.3 V | knobs, MIDI board, and the lights at low brightness |
+### The Korg's USB socket
 
-Snap off the **top** three rows of the key grid, seen from above with its label upright. Its lights form one chain that
-runs back and forth, and in other rows it runs the other way. The diodes and the chain were read from
-[Adafruit's board file](https://github.com/adafruit/Adafruit-NeoKey-Snap-Apart-PCB). The switches count from the left,
-row by row, and the last two keys stay empty.
+The Daisy has a second USB port on pins 36 and 37 that can act as the computer's side of the cable. **This is the least
+proven part of the plan, and a nano cannot be used without it.** The Daisy's program does not do it yet. The driver only
+exists in the unreleased version of the Rust library, so it is best written when it can be tried on a board.
 
-Leave these ESP32 pins free: 0, 3, 45, 46 (read at start-up), 19, 20 (USB), 26 to 37 (memory on some versions),
-38, 48 (the board's own light) and 43, 44 (its log).
-
-### The USB keyboard socket
-
-The Daisy has a second USB port on pins 36 and 37 that can act as the computer's side of the cable. The ESP32 can't
-take this job, because its only USB port is busy with the laptop.
-
-This is the least proven part of the plan, and the Daisy's program does not do it yet. The driver for this job only
-exists in the unreleased version of the Rust library, so it is best written when it can be tried on a board. The
-fallback is a MAX3421E USB chip on the ESP32, for example [Adafruit 5858](https://www.adafruit.com/product/5858) for
-$14.95. Until then a USB keyboard can play the card through the computer (`rack-send`).
+The fallback is a USB chip beside the Daisy, the MAX3421E, for example [Adafruit 5858](https://www.adafruit.com/product/5858)
+for $14.95. Until then a USB keyboard can play the card through the computer (`rack-send`).
 
 ## How a patch reaches the Daisy
 
-- `rack-send` sends the patch over USB to the ESP32, which passes it to the Daisy and stores it once the Daisy accepts
-  it. There is room for one patch.
-- After a start of either board the ESP32 sends the stored patch, the switches and the knobs again, so the card plays
-  without the laptop. If the power fails while a patch is being stored, the one before it is still there.
-- The serial link runs at 1 Mbit/s. `poly.json` takes 422 bytes, so it arrives in about 4 ms.
+- `rack-send` or the rack window sends it over the Daisy's own USB socket. The Daisy builds the new engine beside the old
+  one and fades over. A refused patch leaves the old one playing.
 - Each message has a checksum and ends with a zero byte, which appears nowhere else. After a damaged message the receiver
   is in step again at the next zero.
-- The Daisy builds the new engine beside the old one and fades over, as the rack window does. A refused patch leaves
-  the old one playing.
-- The messages are in the crate `rack-link`, which the computer, the ESP32 and the Daisy share.
-- The Daisy also takes the same messages over its own USB socket, so the desk needs no ESP32 at first.
+- **Not built yet:** the Daisy keeps the last patch in its flash chip and plays it after a start. The crate `rack-memory`
+  does the storing. If the power fails in the middle, the patch before it is still there.
 
 ## Tools
 
 - **Daisy:** our compiler already builds for it, and nixpkgs has `dfu-util` to install programs over USB. No debug
   probe is needed at first.
-- **ESP32-S3:** standard Rust can't compile for this chip. Espressif publishes its own build of the same version,
-  1.100.0, and it needs Espressif's linker too. nixpkgs has neither, so `nix/espressif-rust.nix` fetches both as pinned
-  downloads. nixpkgs does have `espflash` for installing programs.
-- **USB access:** Linux gives USB serial ports only to certain users, so the computer needs a rule for the boards. In the
+- **USB access:** Linux gives USB serial ports only to certain users, so the computer needs a rule for the Daisy. In the
   NixOS configuration (the number in the name matters: the rule has to come before 73):
 
   ```nix
   services.udev.packages = [
     (pkgs.writeTextDir "lib/udev/rules.d/70-rack.rules" ''
-      SUBSYSTEMS=="usb", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", TAG+="uaccess"
       SUBSYSTEMS=="usb", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="0001", TAG+="uaccess"
       SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", TAG+="uaccess"
     '')
   ];
   ```
 
-  These are the ESP32, the Daisy's program and the Daisy's installer.
-- RackKit has not been tested on the ESP32. That doesn't matter here: the ESP32 makes no sound.
+  These are the Daisy's program and the Daisy's installer.
 
 ## To settle before the PCB
 
-The bay facts come from the notes in `~/code/fw16/fpga/bay`. None of them has been checked on a real laptop.
-
-1. **Playing position.** The balcony is behind the hinge, so the laptop is turned around to play, best with the lid
-   closed: an open screen leans over the shelf. Switch 1 is therefore on the left as seen from the back. Framework's
-   graphics module reaches about 20 mm behind the laptop, enough for one row of 16 switches at 18 mm spacing (288 mm).
-   Tape a cardboard strip that size to the back and try it. The knobs and the sockets for headphones, line out,
-   MIDI and USB need room too. A round MIDI socket is too tall for a slim shelf, so the bay uses the 3.5 mm kind with an
-   adapter cable.
-2. **Power.** The bay stays off until the card has two ID resistors (probably 330 kΩ) and a small memory chip that
+1. **The sockets.** USB-A, 3.5 mm round MIDI (with an adapter cable for the KeyStep), headphones, line out and the volume
+   knob have to reach the back of the laptop. The size of the opening there is not measured yet. The knob sets the
+   volume in the circuit itself, so it works whatever a patch does.
+2. **The laptop's fans.** The bay's shell holds two of the laptop's fans, and they get their power and control through
+   the card. So the board needs both fan connectors and passes their wires straight through (12 V, speed, control).
+   The FPGA card's project has a drawing of the connector.
+3. **Power.** The bay stays off until the card has two ID resistors (probably 330 kΩ) and a small memory chip that
    describes it. According to the laptop's firmware source, the 5 V rail then stays on while the laptop sleeps, and
-   perhaps when it is shut down; playing with the lid closed depends on this. That rail gives 2.5 A, which should be
-   plenty even with a USB keyboard on it, so the 7–20 V rail isn't needed. The USB socket needs its own current limit.
-   Measure the real current on the desk.
-3. **Updates inside the bay.** The bay's single USB 2.0 port goes to the ESP32, so Daisy updates must travel over the
-   serial link. The Daisy's built-in installer uses its own USB socket, which can't be reached inside the bay, so this
-   update path must be proven on the desk first.
-4. **Height.** 7.8 mm above the board and about 1.4 mm below it, less near the rear edge. The Seed3 fits when soldered
-   flat. Jacks, switches and knobs must go on the balcony.
-5. **Wireless.** The metal around the bay may block the ESP32's antenna. Put the antenna on the balcony, or leave
-   wireless MIDI out.
-6. **Noise.** The laptop's power may be audible. Listen for a hum on the desk with the laptop charging; the bay board
+   perhaps when it is shut down; playing with the lid closed depends on this. That rail gives 2.5 A, so the 7–20 V rail
+   isn't needed. The USB socket needs its own current limit.
+4. **The USB cable inside.** The bay has one USB 2.0 port for the laptop. The Daisy's USB-C socket is not on its pins, so
+   a short cable has to lead there from the board. Whether a plug fits beside the Daisy and under the ceiling is not
+   checked.
+5. **Updates inside the bay.** With that cable the laptop can install programs directly, but the Daisy goes into its
+   installer only with its buttons or when the running program asks for it. So our program needs a command for that, and
+   a broken program would mean taking the card out. Prove it on the desk.
+6. **Height.** 7.8 mm above the board and about 1.4 mm below it, less near the rear edge. The Seed3 fits when soldered
+   flat.
+7. **Noise.** The laptop's power may be audible. Listen for a hum on the desk with the laptop charging; the bay board
    may need filtering and an isolated audio output.
+
+The bay facts come from the notes in `~/code/fw16/fpga/bay`. None of them has been checked on a real laptop.
 
 ## Sources
 
@@ -242,6 +214,4 @@ The bay facts come from the notes in `~/code/fw16/fpga/bay`. None of them has be
   and [documentation](https://docs.daisy.audio/hardware/Seed3/)
 - [daisy-embassy 0.3.0](https://docs.rs/crate/daisy-embassy/0.3.0/source/README.md)
 - [Daisy bootloader guide](https://github.com/daisyaudio/libDaisy/blob/master/doc/md/_a7_Getting-Started-Daisy-Bootloader.md)
-- [ESP32-S3-DevKitC-1 v1.1 guide](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)
-- [Espressif's Rust builds](https://github.com/esp-rs/rust-build/releases)
 - Adafruit prices from its public catalogue, 2026-12-27

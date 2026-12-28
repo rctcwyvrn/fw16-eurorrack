@@ -10,7 +10,7 @@ fn receive<T: DeserializeOwned>(bytes: &[u8]) -> Vec<Result<T, Broken>> {
 }
 
 fn patches() -> Vec<Patch> {
-    ["poly", "sequence", "balcony"]
+    ["poly", "sequence", "pads"]
         .map(|name| {
             let path = format!("{}/../../patches/{name}.json", env!("CARGO_MANIFEST_DIR"));
             serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
@@ -24,8 +24,6 @@ fn every_message_arrives_unchanged() {
         ToCard::Hello,
         ToCard::Load,
         ToCard::Param { module: 300, key: "cutoff".into(), value: 1234.5 },
-        ToCard::Switch { number: 15, on: true },
-        ToCard::Knob { number: 0, position: 0.0 },
         ToCard::Midi(Midi::new(&[0x90, 60, 0]).unwrap()),
     ];
     messages.extend(patches().into_iter().map(ToCard::Patch));
@@ -41,7 +39,6 @@ fn every_message_arrives_unchanged() {
         FromCard::Accepted,
         FromCard::Refused("no".into()),
         FromCard::Load(Load { average: 270, worst: 1200 }),
-        FromCard::Started,
     ];
     let line: Vec<u8> = answers.iter().flat_map(encode).collect();
     assert_eq!(receive(&line), answers.map(Ok));
@@ -50,7 +47,7 @@ fn every_message_arrives_unchanged() {
 #[test]
 fn a_damaged_byte_loses_at_most_two_messages_and_never_changes_one() {
     let first = ToCard::Patch(patches().remove(0));
-    let messages = [first, ToCard::Switch { number: 3, on: true }, ToCard::Load];
+    let messages = [first, ToCard::Midi(Midi::new(&[0x90, 60, 100]).unwrap()), ToCard::Load];
     let line: Vec<u8> = messages.iter().flat_map(encode).collect();
     for position in 0..line.len() {
         for flip in [0x01, 0x80, 0xff, line[position]] {

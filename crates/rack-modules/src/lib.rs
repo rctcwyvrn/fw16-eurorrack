@@ -4,7 +4,6 @@
 extern crate alloc;
 
 mod adsr;
-mod balcony;
 mod clock;
 mod divider;
 mod drum_body;
@@ -18,6 +17,7 @@ mod hit;
 mod kick;
 mod lfo;
 mod midi_in;
+mod midi_pads;
 mod midi_voice;
 mod mixer;
 mod noise;
@@ -35,7 +35,6 @@ mod vco;
 mod voice_sum;
 
 pub use adsr::Adsr;
-pub use balcony::Balcony;
 pub use clock::Clock;
 pub use divider::Divider;
 pub use echo::Echo;
@@ -46,6 +45,7 @@ pub use hat::Hat;
 pub use kick::Kick;
 pub use lfo::Lfo;
 pub use midi_in::MidiIn;
+pub use midi_pads::MidiPads;
 pub use mixer::Mixer;
 pub use noise::Noise;
 pub use offset::Offset;
@@ -69,7 +69,7 @@ const QUIET: f32 = 1e-12;
 /// Every kind of module that a patch can use.
 pub static CATALOG: &[ModuleKind] = &[
     ModuleKind::of::<MidiIn>(),
-    ModuleKind::of::<Balcony>(),
+    ModuleKind::of::<MidiPads>(),
     ModuleKind::of::<Clock>(),
     ModuleKind::of::<Divider>(),
     ModuleKind::of::<Euclid>(),

@@ -6,8 +6,6 @@ use rack_modules::CATALOG;
 use rackkit_core::prelude::MidiMessage;
 use rtrb::{Consumer, Producer, RingBuffer};
 
-use crate::layout::BALCONY;
-
 pub type MidiQueue = Arc<Mutex<Producer<Command>>>;
 
 /// The window's end of the connection to the audio thread.
@@ -23,14 +21,14 @@ impl Link {
     pub fn new() -> (Self, Blocks) {
         let (commands, from_window) = RingBuffer::new(1024);
         let (midi, from_keyboard) = RingBuffer::new(1024);
-        let silence = engine(&Patch::default(), &[]).expect("an empty patch is valid");
+        let silence = engine(&Patch::default()).expect("an empty patch is valid");
         let (blocks, retired) = Blocks::new(silence, vec![from_window, from_keyboard]);
         (Self { commands, retired, midi: Arc::new(Mutex::new(midi)) }, blocks)
     }
 
-    /// Plays another patch. `switches` are held down on the balcony at this moment.
-    pub fn play(&mut self, patch: &Patch, switches: &[&str]) -> Result<(), PatchError> {
-        let next = engine(patch, switches)?;
+    /// Plays another patch.
+    pub fn play(&mut self, patch: &Patch) -> Result<(), PatchError> {
+        let next = engine(patch)?;
         self.send(Command::Swap(next));
         Ok(())
     }
@@ -55,12 +53,6 @@ impl Link {
     }
 }
 
-fn engine(patch: &Patch, switches: &[&str]) -> Result<Box<Engine>, PatchError> {
-    let mut engine = Box::new(Engine::new(patch, CATALOG, audio::SAMPLE_RATE as f32)?);
-    for module in patch.modules.iter().filter(|module| module.kind == BALCONY) {
-        for switch in switches {
-            engine.set_param(module.id, switch, 1.0);
-        }
-    }
-    Ok(engine)
+fn engine(patch: &Patch) -> Result<Box<Engine>, PatchError> {
+    Ok(Box::new(Engine::new(patch, CATALOG, audio::SAMPLE_RATE as f32)?))
 }

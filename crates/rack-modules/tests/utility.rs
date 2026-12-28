@@ -42,10 +42,10 @@ fn sample_and_hold_only_changes_at_a_trigger() {
 #[test]
 fn offset_scales_turns_and_shifts() {
     let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[("switch1", 1.0)]);
+    let source = rig.volts(5.0);
     let offset = rig.add("offset", &[("amount", -40.0), ("offset", 3.0)]);
     let alone = rig.add("offset", &[("offset", -1.5)]);
-    rig.connect((balcony, "switch1"), (offset, "in"));
+    rig.connect((source, "out"), (offset, "in"));
     let (scaled, constant) = rig.probe((offset, "out"), Some((alone, "out"))).both(200);
     assert_near(*scaled.last().unwrap(), 1.0);
     assert_near(*constant.last().unwrap(), -1.5);
@@ -101,12 +101,12 @@ fn a_voltage_between_two_notes_does_not_flutter() {
 #[test]
 fn a_glide_takes_its_time_and_arrives() {
     let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[]);
+    let pads = rig.add("midi-pads", &[]);
     let glide = rig.add("glide", &[("time", 200.0)]);
-    rig.connect((balcony, "switch1"), (glide, "in"));
+    rig.connect((pads, "pad1"), (glide, "in"));
     let mut playing = rig.probe((glide, "out"), None);
     playing.play(10);
-    playing.0.set_param(balcony, "switch1", 1.0);
+    playing.on(PAD1);
     // half of the time is 90 % of the way
     let half = playing.after(100);
     assert!((half - 4.5).abs() < 0.05, "{half}");
@@ -117,10 +117,12 @@ fn a_glide_takes_its_time_and_arrives() {
 #[test]
 fn the_first_note_does_not_glide() {
     let mut rig = Rig::default();
-    let source = rig.add("balcony", &[("switch1", 1.0)]);
+    let pads = rig.add("midi-pads", &[]);
     let glide = rig.add("glide", &[("time", 5000.0)]);
-    rig.connect((source, "switch1"), (glide, "in"));
-    assert_near(rig.probe((glide, "out"), None).after(1), 5.0);
+    rig.connect((pads, "pad1"), (glide, "in"));
+    let mut playing = rig.probe((glide, "out"), None);
+    playing.on(PAD1);
+    assert_near(playing.after(1), 5.0);
 }
 
 #[test]
@@ -131,8 +133,8 @@ fn folding_adds_harmonics_and_stays_in_range() {
         let folder = rig.add("folder", &[("fold", fold)]);
         rig.connect((vco, "out"), (folder, "in"));
         if cv {
-            let balcony = rig.add("balcony", &[("switch1", 1.0)]);
-            rig.connect((balcony, "switch1"), (folder, "cv"));
+            let source = rig.volts(5.0);
+            rig.connect((source, "out"), (folder, "cv"));
         }
         let mut playing = rig.probe((folder, "out"), None);
         playing.play(100);

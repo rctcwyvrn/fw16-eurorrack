@@ -12,7 +12,6 @@ pub const ACCENT: Color32 = Color32::from_rgb(214, 84, 38);
 /// The plate behind outputs, so that the two sides differ in more than their place.
 pub const OUTPUT: Color32 = Color32::from_rgb(70, 72, 81);
 pub const STRIP: Color32 = Color32::from_rgb(33, 34, 39);
-pub const SWITCH: Color32 = Color32::from_rgb(62, 64, 72);
 pub const LIGHT: Color32 = Color32::from_rgb(230, 230, 233);
 pub const DIM: Color32 = Color32::from_rgb(150, 152, 160);
 

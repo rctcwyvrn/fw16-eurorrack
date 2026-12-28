@@ -6,47 +6,17 @@ use rig::*;
 #[test]
 fn an_envelope_follows_a_switch() {
     let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[]);
+    let pads = rig.add("midi-pads", &[]);
     let adsr = rig.add("adsr", &[("sustain", 60.0), ("decay", 50.0), ("release", 50.0)]);
-    rig.connect((balcony, "switch7"), (adsr, "gate"));
+    rig.connect((pads, "pad1"), (adsr, "gate"));
     let mut playing = rig.probe((adsr, "out"), None);
     assert_eq!(playing.after(10), 0.0);
-    playing.0.set_param(balcony, "switch7", 1.0);
+    playing.on(PAD1);
     let attack = playing.play(200);
     assert!(peak(&attack) > 4.9);
     assert_near(*attack.last().unwrap(), 3.0);
-    playing.0.set_param(balcony, "switch7", 0.0);
+    playing.off(PAD1);
     assert_near(playing.after(100), 0.0);
-}
-
-#[test]
-fn the_balcony_is_a_small_keyboard() {
-    let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[("knob2", 50.0)]);
-    let mut playing = rig.probe((balcony, "gate"), Some((balcony, "pitch")));
-    let mut press = |switch: &str, on: f32| {
-        playing.0.set_param(balcony, switch, on);
-        let (gate, pitch) = playing.both(1);
-        (gate[0], gate[1], pitch[1])
-    };
-    let near = |(first, gate, pitch), expected: (f32, f32, f32)| {
-        assert_near(first, expected.0);
-        assert_near(gate, expected.1);
-        assert_near(pitch, expected.2);
-    };
-    near(press("switch1", 1.0), (0.0, 5.0, 0.0));
-    // the last switch sounds, and its envelope starts again
-    near(press("switch13", 1.0), (0.0, 5.0, 1.0));
-    near(press("switch13", 0.0), (5.0, 5.0, 0.0));
-    near(press("switch1", 0.0), (0.0, 0.0, 0.0));
-}
-
-#[test]
-fn a_balcony_knob_is_a_voltage() {
-    let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[("knob2", 50.0)]);
-    let mut playing = rig.probe((balcony, "knob2"), None);
-    assert_near(playing.after(100), 2.5);
 }
 
 #[test]
@@ -98,10 +68,10 @@ fn the_filter_closes_and_a_cv_opens_it() {
         let mut rig = Rig::default();
         let vco = rig.add("vco", &[("wave", 3.0), ("tune", 24.0)]);
         let vcf = rig.add("vcf", &[("cutoff", cutoff)]);
-        let balcony = rig.add("balcony", &[("switch1", 1.0)]);
+        let source = rig.volts(5.0);
         rig.connect((vco, "out"), (vcf, "in"));
         if cv {
-            rig.connect((balcony, "switch1"), (vcf, "cv"));
+            rig.connect((source, "out"), (vcf, "cv"));
         }
         let mut playing = rig.probe((vcf, "out"), None);
         playing.play(200);
@@ -137,10 +107,10 @@ fn a_mixer_keeps_the_voices_apart_and_a_sum_joins_them() {
 #[test]
 fn the_mixer_adds_with_levels() {
     let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[("switch1", 1.0), ("switch2", 1.0)]);
+    let source = rig.volts(5.0);
     let mixer = rig.add("mixer", &[("level2", 50.0), ("level4", 0.0)]);
-    rig.connect((balcony, "switch1"), (mixer, "in1"));
-    rig.connect((balcony, "switch2"), (mixer, "in2"));
-    rig.connect((balcony, "switch2"), (mixer, "in4"));
+    rig.connect((source, "out"), (mixer, "in1"));
+    rig.connect((source, "out"), (mixer, "in2"));
+    rig.connect((source, "out"), (mixer, "in4"));
     assert_near(rig.probe((mixer, "out"), None).after(100), 7.5);
 }

@@ -1,6 +1,6 @@
 [package]
 name = "rack-link"
-description = "The messages between the computer, the ESP32 and the Daisy."
+description = "The messages between the computer and the Daisy."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -47,8 +47,8 @@ impl App {
             ui.separator();
             ui.label("Computer keys play");
             let mut mode = self.keys.mode();
-            ui.selectable_value(&mut mode, Mode::Switches, "Switches")
-                .on_hover_text("1 to 8 and Q to I press the switches of the balcony");
+            ui.selectable_value(&mut mode, Mode::Pads, "Pads")
+                .on_hover_text("1 to 8 and Q to I play the 16 pads of a MIDI Pads module");
             ui.selectable_value(&mut mode, Mode::Piano, "Piano").on_hover_text(
                 "A W S E D F ... play notes like a MIDI keyboard; Z and X change the octave",
             );

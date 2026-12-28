@@ -8,13 +8,12 @@ use serialport::SerialPort;
 
 /// Linux lists USB serial ports here, with the name that the device gives itself.
 const PORTS: &str = "/dev/serial/by-id";
-/// First the ESP32, which stores the patch. Its name is built into the chip, so another ESP32 may
-/// have it too. Then a Daisy on its own.
-const NAMES: [&str; 2] = ["Espressif_USB_JTAG_serial_debug_unit", "Framework_16_rack"];
+/// The name that the Daisy's program gives itself.
+const NAME: &str = "Framework_16_rack";
 
 /// Loading a big patch takes the card a moment.
 const PATIENCE: Duration = Duration::from_secs(3);
-/// Opening the port may restart the ESP32, and then the first question gets lost.
+/// The card may still be starting, and then the first question gets lost.
 const GREETINGS: usize = 3;
 const GREETING_PATIENCE: Duration = Duration::from_secs(1);
 
@@ -41,7 +40,7 @@ impl Port {
     }
 
     fn greet(path: &str) -> Result<Self> {
-        // a USB serial port ignores the speed; the line to the ESP32 has this one
+        // a USB serial port ignores the speed
         let serial = serialport::new(path, 1_000_000)
             .timeout(Duration::from_millis(50))
             .open()
@@ -57,9 +56,6 @@ impl Port {
         }
         match answer.context("the card does not answer")? {
             FromCard::Hello { link_version: LINK_VERSION } => Ok(port),
-            FromCard::Hello { link_version: 0 } => {
-                bail!("the ESP32 and the Daisy have different versions; install both again")
-            }
             FromCard::Hello { link_version } => bail!(
                 "the card speaks version {link_version} and this program version {LINK_VERSION}; \
                  install the firmware again"
@@ -99,12 +95,9 @@ impl Port {
     }
 }
 
-/// The ports that may lead to the card, the best first.
+/// The ports that may lead to the card.
 fn find() -> Vec<String> {
     let ports = fs::read_dir(PORTS).into_iter().flatten().flatten();
-    let paths: Vec<_> = ports.map(|port| port.path().to_string_lossy().into_owned()).collect();
-    NAMES
-        .iter()
-        .flat_map(|name| paths.iter().filter(move |path| path.contains(name)).cloned())
-        .collect()
+    let paths = ports.map(|port| port.path().to_string_lossy().into_owned());
+    paths.filter(|path| path.contains(NAME)).collect()
 }

@@ -3,7 +3,7 @@
   "modules": [
     {
       "id": 0,
-      "kind": "balcony",
+      "kind": "midi-pads",
       "params": {}
     },
     {

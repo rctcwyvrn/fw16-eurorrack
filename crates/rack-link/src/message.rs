@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// Both ends must have the same version: the messages carry no description of their layout. Raise
 /// it when a message or the patch format changes.
-pub const LINK_VERSION: u16 = 2;
+pub const LINK_VERSION: u16 = 3;
 
 /// What the card can be told. It answers each message except the ones for playing, which are
 /// too frequent for that.
@@ -18,11 +18,7 @@ pub enum ToCard {
     Load,
     /// Turn a knob of a module, in display units.
     Param { module: u16, key: String, value: f32 },
-    /// A switch on the balcony, counted from 0.
-    Switch { number: u8, on: bool },
-    /// A knob on the balcony, counted from 0. Its position is between 0 and 1.
-    Knob { number: u8, position: f32 },
-    /// From any keyboard: round MIDI, USB, or one that the computer forwards.
+    /// From a keyboard that the computer forwards.
     Midi(Midi),
 }
 
@@ -58,8 +54,6 @@ pub enum FromCard {
     /// The last patch keeps playing. The text says why, for a person.
     Refused(String),
     Load(Load),
-    /// Not an answer: the Daisy tells the ESP32 that it has just started and knows nothing.
-    Started,
 }
 
 /// How busy the card's processor is with sound, in thousandths. At 1000 the sound breaks up.

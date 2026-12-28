@@ -8,7 +8,7 @@ use rack_link::{FromCard, ToCard};
 
 pub use port::Port;
 
-/// Plays a patch on the card. The ESP32 also stores it.
+/// Plays a patch on the card.
 pub fn send_patch(port: &mut Port, patch: Patch) -> Result<()> {
     match port.ask(&ToCard::Patch(patch))? {
         FromCard::Accepted => Ok(()),

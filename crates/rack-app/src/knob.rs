@@ -15,13 +15,6 @@ const RADIUS: f32 = 15.0;
 /// From straight up to each end.
 const SWEEP: f32 = 0.75 * PI;
 
-/// The colors around a knob, which sits on a light panel or on the dark strip.
-#[derive(Clone, Copy)]
-pub struct Look {
-    pub ink: eframe::egui::Color32,
-    pub label: &'static str,
-}
-
 /// Draws a knob, or a button for a switch, and returns its new value when it changes.
 ///
 /// `name` is for screen readers. The label shows the value while the mouse is on the knob.
@@ -32,7 +25,7 @@ pub fn show(
     param: &Param,
     value: f32,
     name: &str,
-    look: Look,
+    label: &str,
 ) -> (Response, Option<f32>) {
     let area = Rect::from_center_size(center, vec2(60.0, 56.0));
     let is_switch = matches!(param, Param::Bool(_));
@@ -66,9 +59,9 @@ pub fn show(
     let active = response.hovered() || response.dragged();
     // a choice always shows what is chosen
     let shows_value = active || matches!(param, Param::Enum(_));
-    let label = if shows_value { text::value(param, value) } else { look.label.into() };
+    let label = if shows_value { text::value(param, value) } else { label.into() };
     let below = center + vec2(0.0, 21.0);
-    ui.painter().text(below, Align2::CENTER_CENTER, label, FontId::proportional(10.5), look.ink);
+    ui.painter().text(below, Align2::CENTER_CENTER, label, FontId::proportional(10.5), theme::INK);
     (response, new)
 }
 

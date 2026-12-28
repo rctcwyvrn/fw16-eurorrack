@@ -5,6 +5,10 @@ use rack_graph::{BLOCK, Engine, Patch};
 use rack_modules::CATALOG;
 use rackkit_core::prelude::{MidiMessage, Note};
 
+/// The notes of the first two pads of a MIDI Pads module.
+pub const PAD1: u8 = 36;
+pub const PAD2: u8 = 37;
+
 /// The output module divides by 5 V and by this, so that four voices of 5 V do not clip.
 const VOICES: f32 = 4.0;
 
@@ -27,6 +31,11 @@ impl Rig {
         let entry = self.patch.modules.last_mut().unwrap();
         entry.params = params.iter().map(|(key, value)| ((*key).into(), *value)).collect();
         id
+    }
+
+    /// A constant voltage. Connect its socket `out`.
+    pub fn volts(&mut self, volts: f32) -> u16 {
+        self.add("offset", &[("offset", volts)])
     }
 
     pub fn connect(&mut self, from: (u16, &str), to: (u16, &str)) {

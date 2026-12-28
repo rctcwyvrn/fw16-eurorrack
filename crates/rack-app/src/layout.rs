@@ -13,9 +13,6 @@ pub const HEIGHT: f32 = TITLE + ROWS as f32 * CELL.y + 6.0;
 /// a line of their own.
 const SERIES: usize = 8;
 
-/// The kind whose knobs and switches are in the strip below the rack and not on its panel.
-pub const BALCONY: &str = "balcony";
-
 /// The centers of the controls on a front panel, from its top left corner. Knobs start at the top
 /// and sockets end at the bottom, inputs above outputs.
 pub struct Layout {
@@ -27,10 +24,7 @@ pub struct Layout {
 
 impl Layout {
     pub fn new(spec: &ModuleSpec, params: &[Param]) -> Self {
-        let params: Vec<&str> = match spec.key {
-            BALCONY => Vec::new(),
-            _ => params.iter().map(Param::key).collect(),
-        };
+        let params: Vec<&str> = params.iter().map(Param::key).collect();
         let cv = spec.cv_inputs.iter().map(CvInfo::key);
         let inputs: Vec<&str> = spec.audio_inputs.iter().copied().chain(cv).collect();
         let groups = [params.as_slice(), &inputs, spec.outputs];

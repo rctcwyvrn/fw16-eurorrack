@@ -6,14 +6,14 @@ use rig::*;
 /// A pulse of 10 ms into an effect, and what comes out in the next `ms`.
 fn ring(kind: &str, params: &[(&str, f32)], out: &str, ms: usize) -> Vec<f32> {
     let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[]);
+    let pads = rig.add("midi-pads", &[]);
     let effect = rig.add(kind, params);
-    rig.connect((balcony, "switch1"), (effect, "in"));
+    rig.connect((pads, "pad1"), (effect, "in"));
     let mut playing = rig.probe((effect, out), None);
     playing.play(100);
-    playing.0.set_param(balcony, "switch1", 1.0);
+    playing.on(PAD1);
     let mut signal = playing.play(10);
-    playing.0.set_param(balcony, "switch1", 0.0);
+    playing.off(PAD1);
     signal.extend(playing.play(ms));
     signal
 }
@@ -71,19 +71,19 @@ fn full_feedback_stays_in_range() {
 #[test]
 fn an_echo_follows_a_clock_and_its_knob_after_the_clock_stops() {
     let mut rig = Rig::default();
-    let balcony = rig.add("balcony", &[]);
+    let pads = rig.add("midi-pads", &[]);
     // sixteenths of 125 ms
     let clock = rig.add("clock", &[("tempo", 120.0), ("beat", 2.0)]);
     let echo = rig.add("echo", &[("time", 600.0), ("feedback", 0.0), ("mix", 100.0)]);
-    rig.connect((balcony, "switch1"), (echo, "in"));
+    rig.connect((pads, "pad1"), (echo, "in"));
     rig.connect((clock, "clock"), (echo, "clock"));
     let mut playing = rig.probe((echo, "out"), None);
     let first_echo = |playing: &mut Playing| {
         // the tape needs a moment to slide to a new time
         playing.play(3000);
-        playing.0.set_param(balcony, "switch1", 1.0);
+        playing.on(PAD1);
         let mut signal = playing.play(10);
-        playing.0.set_param(balcony, "switch1", 0.0);
+        playing.off(PAD1);
         signal.extend(playing.play(900));
         signal.iter().position(|volts| *volts > 2.5).unwrap() / 48
     };

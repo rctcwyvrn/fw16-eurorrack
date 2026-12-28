@@ -3,14 +3,12 @@ use eframe::egui::{CentralPanel, Frame, Panel, Ui, ViewportCommand};
 use crate::action::Action;
 use crate::cables::Loose;
 use crate::files::Files;
-use crate::layout::BALCONY;
 use crate::link::Link;
 use crate::midi_menu::Keyboard;
 use crate::play_keys::PlayKeys;
 use crate::rack::Rack;
 use crate::rack_view;
 use crate::sending::Sending;
-use crate::strip::{self, KEYS_IN_PATCH, SWITCHES};
 
 /// Everything in the window. The patch in `rack` is the truth, and the engine follows it.
 pub struct App {
@@ -20,8 +18,6 @@ pub struct App {
     pub sending: Sending,
     pub keyboard: Keyboard,
     pub keys: PlayKeys,
-    /// The balcony's switches that the engine knows to be down.
-    switches: [bool; SWITCHES],
     /// The cable in the hand.
     pub loose: Option<Loose>,
     /// The knob that waits for a MIDI knob to follow.
@@ -39,7 +35,6 @@ impl App {
             sending: Sending::default(),
             keyboard: Keyboard::default(),
             keys: PlayKeys::default(),
-            switches: [false; SWITCHES],
             loose: None,
             learning: None,
             status: String::new(),
@@ -52,14 +47,9 @@ impl App {
         self.status = status;
     }
 
-    pub fn held_switches(&self) -> Vec<&'static str> {
-        let switches = KEYS_IN_PATCH.into_iter().zip(self.switches);
-        switches.filter_map(|(key, down)| down.then_some(key)).collect()
-    }
-
     /// Plays the patch after modules, cables or MIDI knobs changed.
     pub fn rebuild(&mut self) {
-        if let Err(problem) = self.link.play(self.rack.patch(), &self.held_switches()) {
+        if let Err(problem) = self.link.play(self.rack.patch()) {
             self.say(format!("Cannot play this patch: {problem}"));
         }
     }
@@ -73,9 +63,6 @@ impl App {
             self.keys.read(ui, |message| link.midi(message));
         }
         Panel::top("toolbar").show(ui, |ui| self.toolbar(ui));
-        let strip = Panel::bottom("strip").exact_size(strip::HEIGHT + 8.0);
-        let touched = strip.show(ui, |ui| strip::show(ui, &self.rack, &self.keys)).inner;
-        self.touch(touched);
         let (actions, cables_changed) = CentralPanel::default()
             .frame(Frame::NONE)
             .show(ui, |ui| rack_view::show(ui, &mut self.rack, &mut self.loose))
@@ -141,24 +128,6 @@ impl App {
         } else {
             self.rack.turn_mapped(controller, position);
         }
-    }
-
-    /// Passes the balcony's switches and knobs on to every Balcony module.
-    fn touch(&mut self, touched: strip::Touched) {
-        let modules = self.rack.modules().filter(|(_, kind, _)| kind.spec.key == BALCONY);
-        let modules: Vec<u16> = modules.map(|(module, ..)| module.id).collect();
-        for module in modules {
-            for (i, key) in KEYS_IN_PATCH.into_iter().enumerate() {
-                if touched.switches[i] != self.switches[i] {
-                    self.link.turn(module, key, if touched.switches[i] { 1.0 } else { 0.0 });
-                }
-            }
-            for (key, value) in &touched.knobs {
-                self.rack.turn(module, key, *value);
-                self.link.turn(module, key, *value);
-            }
-        }
-        self.switches = touched.switches;
     }
 }
 

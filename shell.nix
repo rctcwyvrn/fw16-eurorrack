@@ -1,5 +1,4 @@
-# The dev environment for everything but the ESP32 (firmware/esp32/shell.nix): the single source
-# of truth for tools.
+# The dev environment: the single source of truth for tools.
 # Rust *crate* dependencies are managed by Cargo (Cargo.lock), not this file.
 let
   nixpkgs = import ./nix/nixpkgs.nix;

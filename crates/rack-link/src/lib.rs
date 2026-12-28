@@ -1,5 +1,5 @@
-//! The messages between the computer, the ESP32 and the Daisy, and how they travel over a serial
-//! line. All three use this crate, so it is `no_std`.
+//! The messages between the computer and the Daisy, and how they travel over a serial
+//! line. Both use this crate, so it is `no_std`.
 #![no_std]
 
 extern crate alloc;

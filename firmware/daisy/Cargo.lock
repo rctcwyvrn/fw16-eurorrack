@@ -924,7 +924,6 @@ dependencies = [
  "embassy-time",
  "embassy-usb",
  "embedded-alloc",
- "embedded-io-async 0.7.0",
  "rack-graph",
  "rack-link",
  "rack-modules",

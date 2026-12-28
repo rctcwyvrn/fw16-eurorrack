@@ -1,6 +1,6 @@
 # The Daisy's program
 
-It plays patches that arrive over the Daisy's own USB socket or from the ESP32. **It has not run on a real board yet.**
+It plays patches that arrive over the Daisy's own USB socket. **It has not run on a real board yet.**
 It is made for the Daisy Seed3; add `--no-default-features --features seed_1_2` for a Seed Rev7.
 
 ## The first test of a new board
@@ -15,7 +15,7 @@ Turn the speakers down.
    cargo run --profile small --features alone
    ```
 
-3. The light on the board goes on, and `patches/sequence.json` starts by itself after a second. A fast blinking light
+3. The light on the board goes on, and `patches/sequence.json` starts by itself. A fast blinking light
    means that the program stopped with an error.
 4. In the main folder, play something else. A MIDI keyboard on the computer plays along:
 
@@ -33,10 +33,9 @@ It is faster but too big for the chip's own flash, so the Daisy bootloader has t
 2. Press RESET, and then BOOT while the light pulses. The bootloader now waits.
 3. `cargo run --release`
 
-With an ESP32 on its serial line, the Daisy plays the patch that is stored there instead of `sequence.json`.
-
 ## Not there yet
 
+- Round MIDI, and keeping the last patch without power (the crate `rack-memory` is ready for it).
 - A USB keyboard directly on the Daisy (pins 36 and 37).
 - Echo and Reverb keep their sound in the 64 MB memory chip. The program tests the chip at the start. If the test fails,
   everything else still plays, but a patch with one of these modules stops the program (fast blinking light).

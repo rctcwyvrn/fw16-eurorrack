@@ -8,7 +8,7 @@ use rack_graph::{ModuleEntry, Place};
 
 use crate::action::{Action, Jack, Side};
 use crate::kinds::Kind;
-use crate::knob::{self, Look};
+use crate::knob;
 use crate::layout::{CELL, HEIGHT, TITLE};
 use crate::rack::Rack;
 use crate::{text, theme};
@@ -43,10 +43,10 @@ pub fn show(
     let id = |key: &str| Id::unique(("control", module.id, key));
     for (param, center) in kind.params.iter().zip(&kind.layout.params) {
         let name = format!("{} {} {}", kind.spec.name, module.id, param.name());
-        let look = Look { ink: theme::INK, label: param.name() };
         let value = rack.value(module, param);
         let center = *center + corner;
-        let (response, new) = knob::show(ui, id(param.key()), center, param, value, &name, look);
+        let (response, new) =
+            knob::show(ui, id(param.key()), center, param, value, &name, param.name());
         let (module, key) = (module.id, param.key());
         if let Some(value) = new {
             actions.push(Action::Turn { module, key, value });

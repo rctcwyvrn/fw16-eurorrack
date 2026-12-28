@@ -1,4 +1,4 @@
-//! The card as the computer and the ESP32 see it: messages in, answers and sound out.
+//! The card as the computer sees it: messages in, answers and sound out.
 
 use rack_graph::{Engine, Patch};
 use rack_link::{FromCard, LINK_VERSION, Load, Midi, ToCard};
@@ -18,12 +18,16 @@ fn level(blocks: &mut Blocks) -> f32 {
     out[9598]
 }
 
-/// A balcony module, one of whose outputs is the sound.
-fn balcony(output: &str) -> Patch {
+/// The gate of a keyboard is the sound.
+fn gate() -> Patch {
     let mut patch = Patch::default();
-    let (balcony, out) = (patch.add("balcony"), patch.add("output"));
-    patch.connect((balcony, output), (out, "left"));
+    let (midi, out) = (patch.add("midi-in"), patch.add("output"));
+    patch.connect((midi, "gate"), (out, "left"));
     patch
+}
+
+fn midi(bytes: [u8; 3]) -> ToCard {
+    ToCard::Midi(Midi::new(&bytes).unwrap())
 }
 
 #[test]
@@ -36,51 +40,21 @@ fn answers_questions() {
 }
 
 #[test]
-fn a_switch_sounds_and_stays_down_in_the_next_patch() {
-    let (mut card, mut blocks) = Card::new(CATALOG, RATE);
-    let patch = || ToCard::Patch(balcony("switch16"));
-    assert_eq!(tell(&mut card, patch()), Some(FromCard::Accepted));
-    assert_eq!(level(&mut blocks), 0.0);
-    assert_eq!(tell(&mut card, ToCard::Switch { number: 15, on: true }), None);
-    let loud = level(&mut blocks);
-    assert!(loud > 0.05);
-
-    assert_eq!(tell(&mut card, patch()), Some(FromCard::Accepted));
-    assert_eq!(level(&mut blocks), loud);
-    tell(&mut card, ToCard::Switch { number: 15, on: false });
-    assert_eq!(level(&mut blocks), 0.0);
-}
-
-#[test]
-fn a_knob_keeps_its_position_in_the_next_patch() {
-    let (mut card, mut blocks) = Card::new(CATALOG, RATE);
-    tell(&mut card, ToCard::Knob { number: 3, position: 0.5 });
-    tell(&mut card, ToCard::Patch(balcony("knob4")));
-    let half = level(&mut blocks);
-    assert!(half > 0.02);
-    tell(&mut card, ToCard::Knob { number: 3, position: 1.0 });
-    assert!((level(&mut blocks) - 2.0 * half).abs() < 1e-3);
-}
-
-#[test]
 fn a_midi_note_sounds() {
     let (mut card, mut blocks) = Card::new(CATALOG, RATE);
-    let mut patch = Patch::default();
-    let (midi, out) = (patch.add("midi-in"), patch.add("output"));
-    patch.connect((midi, "gate"), (out, "left"));
-    tell(&mut card, ToCard::Patch(patch));
+    tell(&mut card, ToCard::Patch(gate()));
     level(&mut blocks);
-    tell(&mut card, ToCard::Midi(Midi::new(&[0x90, 60, 100]).unwrap()));
+    tell(&mut card, midi([0x90, 60, 100]));
     assert!(level(&mut blocks) > 0.05);
-    tell(&mut card, ToCard::Midi(Midi::new(&[0x80, 60, 0]).unwrap()));
+    tell(&mut card, midi([0x80, 60, 0]));
     assert_eq!(level(&mut blocks), 0.0);
 }
 
 #[test]
 fn a_bad_patch_is_refused_with_the_reason_and_the_old_one_plays_on() {
     let (mut card, mut blocks) = Card::new(CATALOG, RATE);
-    tell(&mut card, ToCard::Patch(balcony("switch1")));
-    tell(&mut card, ToCard::Switch { number: 0, on: true });
+    tell(&mut card, ToCard::Patch(gate()));
+    tell(&mut card, midi([0x90, 60, 100]));
     let loud = level(&mut blocks);
     let mut bad = Patch::default();
     bad.add("theremin");
@@ -96,11 +70,8 @@ fn a_bad_patch_is_refused_with_the_reason_and_the_old_one_plays_on() {
 #[test]
 fn nonsense_does_no_harm() {
     let (mut card, mut blocks) = Card::new(CATALOG, RATE);
-    tell(&mut card, ToCard::Patch(balcony("switch1")));
+    tell(&mut card, ToCard::Patch(gate()));
     for message in [
-        ToCard::Switch { number: 16, on: true },
-        ToCard::Knob { number: 200, position: 1.0 },
-        ToCard::Knob { number: 0, position: f32::NAN },
         ToCard::Param { module: 9, key: "volume".into(), value: 1.0 },
         ToCard::Param { module: 1, key: "nothing".into(), value: 1.0 },
         ToCard::Param { module: 1, key: "volume".into(), value: f32::INFINITY },
@@ -115,7 +86,7 @@ fn nonsense_does_no_harm() {
 fn many_patches_in_a_row_all_free_their_engines() {
     let (mut card, mut blocks) = Card::new(CATALOG, RATE);
     for _ in 0..50 {
-        assert_eq!(tell(&mut card, ToCard::Patch(balcony("switch1"))), Some(FromCard::Accepted));
+        assert_eq!(tell(&mut card, ToCard::Patch(gate())), Some(FromCard::Accepted));
         level(&mut blocks);
     }
 }

@@ -1,15 +1,13 @@
 //! Every module has a panel that can be used.
 
 use crate::kinds;
-use crate::layout::{BALCONY, CELL, HEIGHT, TITLE};
+use crate::layout::{CELL, HEIGHT, TITLE};
 
 #[test]
 fn the_controls_fit_and_do_not_overlap() {
     for kind in kinds::all() {
         let (name, layout) = (kind.spec.name, &kind.layout);
-        if kind.spec.key != BALCONY {
-            assert_eq!(layout.params.len(), kind.params.len(), "{name}");
-        }
+        assert_eq!(layout.params.len(), kind.params.len(), "{name}");
         let inputs = kind.spec.audio_inputs.len() + kind.spec.cv_inputs.len();
         assert_eq!(layout.inputs.len(), inputs, "{name}");
         assert_eq!(layout.outputs.len(), kind.spec.outputs.len(), "{name}");

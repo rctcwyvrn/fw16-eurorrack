@@ -2965,24 +2965,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rack-memory"
+version = "0.1.0"
+dependencies = [
+ "embedded-storage",
+ "rack-graph",
+ "rack-link",
+]
+
+[[package]]
 name = "rack-modules"
 version = "0.1.0"
 dependencies = [
  "rack-graph",
  "rackkit-core",
  "rackkit-dsp",
- "serde_json",
-]
-
-[[package]]
-name = "rack-panel"
-version = "0.1.0"
-dependencies = [
- "embedded-storage",
- "rack-graph",
- "rack-link",
- "rack-modules",
- "rack-player",
  "serde_json",
 ]
 

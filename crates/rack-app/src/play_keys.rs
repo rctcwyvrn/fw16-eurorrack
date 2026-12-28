@@ -2,10 +2,13 @@ use eframe::egui::{Event, Key, Ui};
 use rack_host::Keys;
 use rackkit_core::prelude::{MidiMessage, Note};
 
-use crate::strip::SWITCHES;
+const PADS: usize = 16;
 
-/// The keys of the switches, laid out like the two rows on the balcony.
-pub const KEYS: [Key; SWITCHES] = [
+/// The note of the first pad, where the MIDI Pads module expects it.
+const FIRST_PAD: u8 = 36;
+
+/// The keys of the pads: two rows of eight.
+const PAD_KEYS: [Key; PADS] = [
     Key::Num1,
     Key::Num2,
     Key::Num3,
@@ -24,13 +27,11 @@ pub const KEYS: [Key; SWITCHES] = [
     Key::I,
 ];
 
-/// What the computer's keys play.
+/// What the computer's keys play. Both are MIDI notes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mode {
-    /// The switches of the balcony.
     #[default]
-    Switches,
-    /// A MIDI keyboard.
+    Pads,
     Piano,
 }
 
@@ -38,7 +39,7 @@ pub enum Mode {
 pub struct PlayKeys {
     mode: Mode,
     piano: Keys,
-    pub switches: [bool; SWITCHES],
+    pads: [bool; PADS],
 }
 
 impl PlayKeys {
@@ -52,7 +53,7 @@ impl PlayKeys {
         self.mode = mode;
     }
 
-    /// Reads the keys of this frame. Notes of the piano go to `play`.
+    /// Reads the keys of this frame and passes their notes to `play`.
     pub fn read(&mut self, ui: &Ui, mut play: impl FnMut(MidiMessage)) {
         if !ui.input(|input| input.focused) {
             // another window gets the end of a held key
@@ -70,9 +71,11 @@ impl PlayKeys {
                 continue;
             }
             match self.mode {
-                Mode::Switches => {
-                    if let Some(switch) = KEYS.iter().position(|other| *other == key) {
-                        self.switches[switch] = pressed;
+                Mode::Pads => {
+                    if let Some(pad) = PAD_KEYS.iter().position(|other| *other == key) {
+                        self.pads[pad] = pressed;
+                        let note = FIRST_PAD + pad as u8;
+                        play(if pressed { note_on(note) } else { note_off(note) });
                     }
                 }
                 Mode::Piano => self.piano_key(key, pressed, &mut play),
@@ -89,16 +92,24 @@ impl PlayKeys {
         let mut letters = key.name().chars();
         let (Some(letter), None) = (letters.next(), letters.next()) else { return };
         if pressed && let Some(note) = self.piano.press(letter) {
-            play(MidiMessage::NoteOn { note: Note::new(0, note), velocity: 0.8 });
+            play(note_on(note));
         } else if !pressed && let Some(note) = self.piano.release(letter) {
             play(note_off(note));
         }
     }
 
-    fn release_all(&mut self, play: impl FnMut(MidiMessage)) {
-        self.switches = [false; SWITCHES];
+    fn release_all(&mut self, mut play: impl FnMut(MidiMessage)) {
+        for (pad, held) in self.pads.iter_mut().enumerate() {
+            if std::mem::take(held) {
+                play(note_off(FIRST_PAD + pad as u8));
+            }
+        }
         self.piano.release_all().map(note_off).for_each(play);
     }
+}
+
+fn note_on(note: u8) -> MidiMessage {
+    MidiMessage::NoteOn { note: Note::new(0, note), velocity: 0.8 }
 }
 
 fn note_off(note: u8) -> MidiMessage {

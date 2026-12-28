@@ -67,7 +67,7 @@ impl App {
     }
 
     fn replace(&mut self, patch: Patch) -> Result<(), rack_graph::PatchError> {
-        self.link.play(&patch, &self.held_switches())?;
+        self.link.play(&patch)?;
         self.rack = Rack::new(patch);
         // new places alone are not a change worth asking about
         self.files.saved = self.rack.patch().clone();

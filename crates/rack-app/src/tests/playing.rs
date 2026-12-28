@@ -1,4 +1,4 @@
-//! The balcony, the computer's keys and MIDI knobs.
+//! The computer's keys and MIDI knobs.
 
 use eframe::egui::{Event, Key};
 use egui_kittest::kittest::Queryable;
@@ -14,22 +14,18 @@ fn gated(module: &str, socket: &str) -> Bench {
 }
 
 #[test]
-fn the_mouse_and_the_keys_press_switches() {
-    let mut bench = gated("Balcony", "Balcony 0 switch10 output");
+fn the_keys_play_pads() {
+    let mut bench = gated("MIDI Pads", "MIDI Pads 0 pad10 output");
     assert_eq!(bench.listen(), 0.0);
-    bench.hold_mouse("Switch 10", true);
-    assert!(bench.listen() > 0.03);
-    bench.hold_mouse("Switch 10", false);
-    assert_eq!(bench.listen(), 0.0);
-
     // the second key of the second row
     bench.key(Key::W, true);
     assert!(bench.listen() > 0.03);
-    // it stays down while the patch changes, and does not end up in the file
-    bench.add(&["LFO"]);
-    assert!(bench.listen() > 0.03);
-    assert!(bench.app().rack.patch().modules[0].params.is_empty());
     bench.key(Key::W, false);
+    assert_eq!(bench.listen(), 0.0);
+
+    // a held pad goes up when the keys change to the piano
+    bench.key(Key::W, true);
+    bench.click("Piano");
     assert_eq!(bench.listen(), 0.0);
 }
 
@@ -50,15 +46,6 @@ fn the_keys_are_a_piano_and_let_go_with_the_window() {
     bench.window.event(Event::WindowFocused(false));
     bench.window.run();
     assert_eq!(bench.listen(), 0.0);
-}
-
-#[test]
-fn the_balcony_knobs_are_voltages() {
-    let mut bench = gated("Balcony", "Balcony 0 knob3 output");
-    let knob = bench.at("Balcony Knob 3");
-    bench.drag(knob, knob - eframe::egui::vec2(0.0, 300.0));
-    assert_eq!(bench.app().rack.patch().modules[0].params["knob3"], 100.0);
-    assert!(bench.listen() > 0.03);
 }
 
 #[test]

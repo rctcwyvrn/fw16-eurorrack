@@ -23,10 +23,9 @@ impl App {
     pub fn send_button(&mut self, ui: &mut Ui) {
         let busy = self.sending.answer.is_some();
         ui.add_enabled_ui(!busy, |ui| {
-            let button = ui.button("Send to card").on_hover_text(
-                "Plays this patch on the card, which keeps it for the next start. \
-                 Send it again after a change.",
-            );
+            let button = ui
+                .button("Send to card")
+                .on_hover_text("Plays this patch on the card. Send it again after a change.");
             if button.clicked() {
                 self.send_to_card(ui.ctx());
             }

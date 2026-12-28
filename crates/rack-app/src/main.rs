@@ -15,7 +15,6 @@ mod play_keys;
 mod rack;
 mod rack_view;
 mod sending;
-mod strip;
 mod text;
 mod theme;
 mod toolbar;

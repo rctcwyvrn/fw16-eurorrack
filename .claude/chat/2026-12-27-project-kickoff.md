@@ -173,3 +173,26 @@ Also would it make sense to have multiple Daisys what does it add?
 **Did:**
 - Took atopile out of the repo (never committed). hardware/balcony is a KiCad 10 project with the 16-switch schematic made through Konnect, a Choc footprint, and check_wiring.py on the netlist.
 - ERC clean, wiring matches the firmware. Board file still empty. Not committed.
+
+## 10:48 Commit, then a new direction
+**User:** yes
+**Did:**
+- Committed the switch schematic (ccf48bf). Read the bay notes for the pin plan: the card must pass the shell's two fans through, which the hardware plan misses.
+
+## 10:48 No keys or knobs on the back
+**User:** actually nevermind i think i juse twant to use a korg nano for midi control, remove the keys and knobs from the back of the expansion bay, just have ports coming out the back for usb/round midi
+**Did:**
+- Looked up what depends on the switches and knobs, before changing anything.
+**Asked:** (options shortened)
+- Which Korg nano do you want to use? (nanoKONTROL / nanoPAD / nanoKEY / Not decided) → "Not decided"
+- You named USB and round MIDI for the back. Which audio sockets should be there too? (Headphones + line / One headphone socket / One line socket / No sockets, laptop only) → "headphones+line, maybe a knob coming out the back?"
+- Without switches, knobs and lights, the ESP32 only passes messages from the laptop, reads round MIDI and stores the patch. Shall I take it out? (Remove it (Recommended) / Keep it) → "Remove it (Recommended)"
+- Proposed the new plan and asked for a go. Nothing changed in the code yet.
+
+## 11:07 Switches and ESP32 removed
+**User:** yes
+**Asked:** Shall I delete the switch board, the ESP32 program and the Balcony module from the repo as listed, and build the MIDI Pads module in their place?
+**Did:**
+- Removed hardware/, firmware/esp32, crates/rack-panel (its patch storage lives on as crates/rack-memory), nix/espressif-rust.nix and the Balcony module with its strip.
+- New module MIDI Pads (16 gates, pitch, gate, velocity); pads.json and drums.json use it; the computer's keys play it. Rewrote docs/hardware-plan.md.
+- All tests pass and both Daisy builds fit. Not committed.

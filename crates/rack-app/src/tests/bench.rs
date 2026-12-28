@@ -1,4 +1,4 @@
-use eframe::egui::{Event, Key, Modifiers, PointerButton, Pos2, vec2};
+use eframe::egui::{Key, Pos2, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use rack_host::Blocks;
@@ -62,15 +62,6 @@ impl Bench {
 
     pub fn plug(&mut self, from: &str, to: &str) {
         self.drag(self.at(from), self.at(to));
-    }
-
-    pub fn hold_mouse(&mut self, label: &str, pressed: bool) {
-        let pos = self.at(label);
-        let modifiers = Modifiers::NONE;
-        self.window.event(Event::PointerMoved(pos));
-        let button = PointerButton::Primary;
-        self.window.event(Event::PointerButton { pos, button, pressed, modifiers });
-        self.window.run();
     }
 
     pub fn key(&mut self, key: Key, pressed: bool) {

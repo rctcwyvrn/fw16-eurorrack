@@ -5,7 +5,7 @@ use embedded_storage::nor_flash::{
 };
 use rack_graph::Patch;
 use rack_link::encode;
-use rack_panel::{Memory, MemoryError};
+use rack_memory::{Memory, MemoryError};
 
 /// Behaves like the real one: erasing sets whole sectors to 0xff, and writing only clears bits.
 struct Flash {
@@ -67,7 +67,7 @@ impl NorFlash for Flash {
     }
 }
 
-/// The same size as the partition of the ESP32.
+/// Two halves of ten sectors.
 const SIZE: usize = 80 * 1024;
 
 fn patch(modules: usize) -> Patch {
