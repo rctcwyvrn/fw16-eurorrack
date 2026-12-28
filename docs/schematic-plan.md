@@ -8,7 +8,8 @@ Framework's bay shell has a slot in its rear wall, closed by a separate clip-in 
 a printed cover with holes. Measured in Framework's 3D model (`FW_UMA_MODULE_REF_0.stp`), not on a real laptop:
 
 - 112 mm wide, 6.9 mm high: from 0.9 mm below to **6.0 mm above the top of a 1.2 mm board**. The wall is 2 mm thick.
-- The board starts 4 mm inside the outer face, so sockets have to stand out over its edge.
+- Framework's board starts 4 mm inside the outer face. Nothing is in the way up to the wall, so **our board edge goes
+  to 2.4 mm** where the sockets are. The floor is 1.8 mm below the board's top, so 0.6 mm is left under the board.
 - Inside, there are 10 mm or more above the first 10 mm of the board. A rubber filler lies there in an empty shell and
   has to come out.
 
@@ -16,18 +17,16 @@ Checked against drawings on 2026-12-28. Heights are above the top of the board; 
 
 | Part | Fits? |
 | --- | --- |
-| 3.5 mm socket: SJ-3523-SMT, three times | yes: 5.0 mm high, and its 2.5 mm nose reaches into the wall. 1401 in stock |
+| 3.5 mm socket: SJ-3523-SMT, three times | yes: 5.0 mm high. Its 2.5 mm nose ends level with the outer face, which it has to, because the handle of a plug is too thick for the slot. 1401 in stock |
 | Volume wheel: ALPS RK10J12R0A0B, two times 10 kΩ, 15A curve | yes: 2.5 mm high, 14 mm across. 329 in stock. Its rim ends about 1 mm inside the outer face, so it needs a printed disc of about 19 mm on top |
-| USB-A for the Korg | only with the middle of the opening 1.4 to 3.7 mm high, see below |
+| USB-C for the Korg: Same Sky UJ20-C-H-G-SMT-15B-P16-TR-X7 | yes: 4.7 mm high, opening 2.35 mm above the board, 0.8 mm inside the outer face. Not at JLCPCB; other shops not checked |
 
-The metal of a USB-A plug is 4.5 mm high and has to pass the slot, which gives those limits. The socket itself can stay
-behind the wall: a plug that is fully in still leaves 2.3 to 2.9 mm between its handle and the socket, and the wall is
-2 mm.
+The handle of a USB-C plug comes almost up to the socket, so it has to pass the slot too. It may be 6.5 mm high, and
+then fills the slot from 0.9 mm below to 5.6 mm above the board: no room to spare at the bottom. Most plugs are thinner.
+Usual USB-C sockets have their opening at 1.6 mm and would stop thick plugs.
 
-- Sockets sunk deep into the board are too low: Walta D02-0857-04001 has its middle at 0.7 mm, D02-0863-04002 at −0.8 mm.
-- Usual sockets on top of the board are too high: Kycon KUSBX has it at about 4.2 mm.
-- A 6.3 mm high socket on top of the board would be at about 3.6 mm, with 0.1 to 0.2 mm to spare. SHOU HAN AF 10.0 HC6.3
-  (C456017) seems to be one, going by its name only. Its drawing has not been read.
+USB-A was dropped: sunk sockets sit too low for the slot, usual ones too high, and a 6.3 mm high one would have had 0.1
+to 0.2 mm to spare. The Korg needs an adapter from USB-C to USB-A, or a cable with USB-C at the end.
 
 ## Blocks
 
@@ -39,7 +38,7 @@ behind the wall: a plug that is fully in still leaves 2.3 to 2.9 mm between its 
 | Power | filter for the Daisy, a second one for the headphone amplifier | 5V_ALW |
 | Daisy | one Seed3, soldered flat | |
 | Laptop USB | small plug on the board, short cable to the Daisy's own USB-C socket; its 5 V wire is dead unless a jumper is soldered | USB+, USB− |
-| Korg USB | USB-A socket, TPS2051C switch with a 0.5 A limit, USBLC6-2 protection | pins 36, 37, 5V_ALW |
+| Korg USB | USB-C socket, TPS2051C switch with a 0.5 A limit, two 56 kΩ that announce a host with 0.5 A, USBLC6-2 protection. Its 5 V is always on | pins 36, 37, 5V_ALW |
 | Round MIDI | 3.5 mm socket type A, 220 Ω, 1N4148, H11L1M, pull-up | pin 15 |
 | Line out | 3.5 mm socket | pins 18, 19 |
 | Headphones | stereo thumbwheel, TPA6132A2 amplifier at 0 dB, 3.5 mm socket | pins 18, 19 |

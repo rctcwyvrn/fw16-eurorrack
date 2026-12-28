@@ -232,3 +232,7 @@ Also would it make sense to have multiple Daisys what does it add?
 ## 13:11 USB-C instead of USB-A
 **User:** usb-c, commit, add to schematic
 **Asked:** Shall I keep USB-A for the Korg, commit these findings to the local repo, and put the chosen jack and wheel into the schematic with their footprints?
+**Did:**
+- Committed the findings (87d62ba). Schematic now has USB-C (Same Sky UJ20-C-H-G-SMT-15B), the ALPS wheel and SJ-3523-SMT jacks; two own footprints in hardware/card/lib.
+- Found that plug handles must pass the slot, so the board edge moves forward to 2.4 mm from the outer face.
+- KiCad's check and check_wiring.py pass. Schematic change not committed.

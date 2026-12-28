@@ -32,9 +32,12 @@ PLAN = {
     "MIDI_SOURCE": "J6.R R7.1",
     "MIDI_LED": "R7.2 U5.1 D1.1",
     "MIDI_SINK": "J6.T U5.2 D1.2",
-    "USB_KORG_N": "U2.36 J5.2 U4.1 U4.6",
-    "USB_KORG_P": "U2.37 J5.3 U4.3 U4.4",
-    "VBUS_KORG": "U3.1 J5.1 U4.5 C9.1 C10.1",
+    "USB_KORG_N": "U2.36 J5.A7 J5.B7 U4.1 U4.6",
+    "USB_KORG_P": "U2.37 J5.A6 J5.B6 U4.3 U4.4",
+    "VBUS_KORG": "U3.1 J5.A4 J5.A9 J5.B4 J5.B9 U4.5 C9.1 C10.1 R10.1 R11.1",
+    # these two tell the Korg that it is plugged into a host with 0.5 A
+    "KORG_CC1": "J5.A5 R10.2",
+    "KORG_CC2": "J5.B5 R11.2",
     "AUDIO_L": "U2.18 J7.T RV1.3",
     "AUDIO_R": "U2.19 J7.R RV1.6",
     "WIPER_L": "RV1.2 C12.1",
@@ -45,7 +48,7 @@ PLAN = {
     "HP_R": "U6.5 J8.R",
 }
 # The rest of the ground is checked by KiCad, these are the ones that matter most.
-GROUND = "U2.20 U2.40 J2.4 J3.4 J4.4 J5.4 J7.S J8.S RV1.1 RV1.4 R1.2 R2.2 U6.2 U6.3".split()
+GROUND = "U2.20 U2.40 J2.4 J3.4 J4.4 J5.A1 J5.A12 J5.B1 J5.B12 J5.SH J7.S J8.S RV1.1 RV1.4 R1.2 R2.2 U6.2 U6.3".split()
 
 
 def nets():

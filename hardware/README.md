@@ -15,5 +15,6 @@ python3 check_wiring.py    # compares it with the plan
 
 `card/lib` has the parts that KiCad lacks. The bay connector and the fan connector come from the FPGA card's project.
 
-Not chosen yet, so without a footprint: the 3.5 mm sockets, the USB-A socket, the volume wheel and the Daisy. They have
-to fit the slot in the back.
+Two footprints are our own, drawn from the datasheets and not yet tried with the real parts: the USB-C socket and the
+volume wheel. The wheel's two slots are not fully dimensioned in its datasheet, so measure a real one before ordering
+boards. The Daisy has no footprint yet.

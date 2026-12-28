@@ -35,7 +35,7 @@ The engine works in blocks of 32 samples, 2/3 ms. The Daisy has 320,000 cycles f
 | `sequence.json` | 22,000 | 7–21 % | 13 KB |
 
 **Safe limit: 107,000 instructions per block,** which holds even at 3 cycles each. `poly.json` is just below it, so one
-Daisy is enough to start with. The board gets a place for a second one, which stays empty. The first measurement will probably raise the
+Daisy is enough to start with. The board has one, with no place for a second. The first measurement will probably raise the
 limit: the parts of RackKit that `poly.json` uses most, the oscillator and the filter, are near the fast end.
 
 What each module adds, for one voice (a module in a 4-voice cable costs four times this):
@@ -186,8 +186,8 @@ for $14.95. Until then a USB keyboard can play the card through the computer (`r
 
 ## To settle before the PCB
 
-1. **The sockets.** The bay's shell has a slot of 112 × 6.9 mm at the back, behind a clip-in cover. The 3.5 mm sockets fit.
-   USB-A has to be sunk into the board, and the volume knob has to be a flat thumbwheel. See
+1. **The sockets.** The bay's shell has a slot of 112 × 6.9 mm at the back, behind a clip-in cover. Chosen: 3.5 mm
+   sockets, a flat volume wheel, and USB-C for the Korg, because no USB-A socket fits well. See
    [the plan of the board](schematic-plan.md).
 2. **The laptop's fans.** The bay's shell holds two of the laptop's fans, and they get their power and control through
    the card. So the board needs both fan connectors and passes their wires straight through (12 V, speed, control).
