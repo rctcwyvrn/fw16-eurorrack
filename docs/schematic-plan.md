@@ -28,6 +28,14 @@ Usual USB-C sockets have their opening at 1.6 mm and would stop thick plugs.
 USB-A was dropped: sunk sockets sit too low for the slot, usual ones too high, and a 6.3 mm high one would have had 0.1
 to 0.2 mm to spare. The Korg needs an adapter from USB-C to USB-A, or a cable with USB-C at the end.
 
+## How the laptop recognises the card
+
+- **ID resistors, 330 kΩ:** the laptop wants to read board type 12 on both pins. Framework's table for input modules
+  pairs 12 with 330 kΩ, and [a builder's card](https://community.frame.work/t/framework-16-pcie-x-16-slot-for-expansion-bay/77257?page=4)
+  read 12 with it. A reading of 15 means no contact: then check the screws at the bay connector.
+- **Memory chip:** [what is in it and how to write it](../hardware/README.md#the-memory-chips-contents).
+- Not known: how the laptop's BIOS treats a card of this type that has no PCIe device on it.
+
 ## Blocks
 
 | Block | Parts | Connects to |

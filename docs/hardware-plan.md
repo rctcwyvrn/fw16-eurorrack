@@ -192,10 +192,10 @@ for $14.95. Until then a USB keyboard can play the card through the computer (`r
 2. **The laptop's fans.** The bay's shell holds two of the laptop's fans, and they get their power and control through
    the card. So the board needs both fan connectors and passes their wires straight through (12 V, speed, control).
    The FPGA card's project has a drawing of the connector.
-3. **Power.** The bay stays off until the card has two ID resistors (probably 330 kΩ) and a small memory chip that
-   describes it. According to the laptop's firmware source, the 5 V rail then stays on while the laptop sleeps, and
-   perhaps when it is shut down; playing with the lid closed depends on this. That rail gives 2.5 A, so the 7–20 V rail
-   isn't needed. The USB socket needs its own current limit.
+3. **Power.** The bay stays off until the card has two ID resistors (330 kΩ) and a small memory chip that
+   describes it. According to the laptop's firmware source, the 5 V rail then stays on while the laptop sleeps, so the
+   card should play with the lid closed. We ask for it to go off at shutdown; the chip could also ask for it to stay on.
+   That rail gives 2.5 A, so the 7–20 V rail isn't needed. The USB socket needs its own current limit.
 4. **The USB cable inside.** The bay has one USB 2.0 port for the laptop. The Daisy's USB-C socket is not on its pins, so
    a short cable has to lead there from the board. Whether a plug fits beside the Daisy and under the ceiling is not
    checked.

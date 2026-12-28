@@ -22,3 +22,21 @@ only draw rectangular boards.
 
 KiCad's board check still reports the bay connector's own pads, the amplifier's small holes and the two jumpers: they
 need finer limits than KiCad's defaults. Set those when a board maker is chosen. It also reports label overlaps.
+
+## The memory chip's contents
+
+`identity/identity.bin` tells the laptop what is in the bay. Without a valid one it assumes two SSDs.
+`python3 identity/make_identity.py` writes it, and `python3 -m unittest` in that folder checks it.
+
+It asks for two things: the 3.3 V and 5 V while the laptop runs or sleeps, and power for the fans while it runs. After
+a shutdown the card is off. The fans keep the speeds of an empty bay, and the strong supply for graphics cards stays off.
+
+To write it, with the card in the laptop (not tried yet):
+
+1. Solder the jumper JP1 closed. It allows writing.
+2. `sudo framework_tool --flash-gpu-descriptor-file identity/identity.bin`. This works with an empty chip, because the
+   laptop then assumes two SSDs and switches the card's 5 V on.
+3. Open JP1 again and restart. `sudo framework_tool --expansion-bay` should show the serial number RACKBAY00000000001.
+
+The serial number is our own invention. Framework hands out the ones that start with FRA. The part of the laptop that
+reads the chip does not check it.

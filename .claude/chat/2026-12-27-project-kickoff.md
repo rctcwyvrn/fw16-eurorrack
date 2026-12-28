@@ -244,3 +244,17 @@ Also would it make sense to have multiple Daisys what does it add?
 - Committed the schematic (e3d0890). Drew footprints for the Daisy and the board's shape; placed all 58 parts, no overlaps. Not committed.
 - Used a hidden, sandboxed KiCad; the user's own was not touched. Lesson written in ~/.claude/lessons.
 - Daisy pins must stay 23 mm or more from the back; fan connectors go left and right.
+
+## 13:27 Memory chip contents
+**User:** yes
+**Asked:** Shall I commit the placement to the local repo and then write the memory chip's contents?
+**Did:**
+- Committed the placement (7fdadce). Wrote hardware/identity (generator, 70-byte identity.bin, 4 tests). Not committed.
+- Framework's tool reads it and the laptop's real parser, run on this computer, accepts it: 3.3/5 V on while running or asleep, off after shutdown.
+- 330 kΩ ID resistors confirmed by Framework's table and a builder's reading of 12.
+
+## 13:27 Commit the memory chip, plan the Korg USB program
+**User:** yes
+**Asked:** Shall I commit the memory chip's contents and the updated docs to the local repo, and then write a plan for the Daisy's Korg USB program for you to approve?
+**Did:**
+- Committed hardware/identity and the docs. Started the plan for the USB host program.

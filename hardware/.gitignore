@@ -3,3 +3,4 @@
 # made by a running KiCad
 .history/
 *.lck
+__pycache__/
