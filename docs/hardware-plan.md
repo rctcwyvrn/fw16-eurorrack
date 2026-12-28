@@ -150,8 +150,8 @@ connect that 5 V to the Daisy.
 ### The Korg's USB socket
 
 The Daisy has a second USB port on pins 36 and 37 that can act as the computer's side of the cable. **This is the least
-proven part of the plan, and a nano cannot be used without it.** The Daisy's program does not do it yet. The driver only
-exists in the unreleased version of the Rust library, so it is best written when it can be tried on a board.
+proven part of the plan, and a nano cannot be used without it.** The Daisy's program does not do it yet. The drivers were
+released in December 2026, and a trial build with them works: see [the plan for it](korg-usb-plan.md).
 
 The fallback is a USB chip beside the Daisy, the MAX3421E, for example [Adafruit 5858](https://www.adafruit.com/product/5858)
 for $14.95. Until then a USB keyboard can play the card through the computer (`rack-send`).

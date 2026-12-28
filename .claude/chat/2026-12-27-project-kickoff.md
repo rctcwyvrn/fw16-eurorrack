@@ -258,3 +258,11 @@ Also would it make sense to have multiple Daisys what does it add?
 **Asked:** Shall I commit the memory chip's contents and the updated docs to the local repo, and then write a plan for the Daisy's Korg USB program for you to approve?
 **Did:**
 - Committed hardware/identity and the docs. Started the plan for the USB host program.
+- Trial build in scratch: the released USB host libraries compile beside ours, but need 32 KB moved from heap to program.
+- Wrote docs/korg-usb-plan.md, corrected docs/hardware-plan.md. Not committed. Waiting for approval of the plan.
+
+## 13:35 Build the Korg USB program
+**User:** yes
+**Asked:** Shall I commit this plan to the local repo and then build the Korg USB program as described, with its tests on the computer?
+**Did:**
+- Committed the plan. Started with the heap check, then crates/rack-usb-midi.
