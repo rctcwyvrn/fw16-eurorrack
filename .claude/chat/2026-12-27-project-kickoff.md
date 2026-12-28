@@ -220,3 +220,15 @@ Also would it make sense to have multiple Daisys what does it add?
 - Drew hardware/card (one A3 sheet) through Konnect: bay, identity, fans, power, Daisy, both USB, MIDI, line out, headphones (TPA6132A2, TPS2051C).
 - KiCad's check: 0 problems. check_wiring.py compares it with the plan and caught 3 planted mistakes.
 - Not committed. Sockets, wheel and Daisy have no footprints yet.
+
+## 13:07 Sockets and wheel
+**User:** yes
+**Asked:** Shall I commit the schematic and the plan to the local repo, and then search for sockets and a thumbwheel that fit the slot?
+**Did:**
+- Committed the schematic (8c846a8).
+- Found the jack (SJ-3523-SMT) and the wheel (ALPS RK10J12R0A0B, needs a printed disc); both fit and are in stock. Written in docs/schematic-plan.md.
+- USB-A: deep-sunk ones sit too low, usual ones too high; a 6.3 mm one probably fits, drawing not read.
+
+## 13:11 USB-C instead of USB-A
+**User:** usb-c, commit, add to schematic
+**Asked:** Shall I keep USB-A for the Korg, commit these findings to the local repo, and put the chosen jack and wheel into the schematic with their footprints?

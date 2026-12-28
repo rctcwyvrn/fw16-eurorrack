@@ -12,13 +12,22 @@ a printed cover with holes. Measured in Framework's 3D model (`FW_UMA_MODULE_REF
 - Inside, there are 10 mm or more above the first 10 mm of the board. A rubber filler lies there in an empty shell and
   has to come out.
 
-| Socket | Fits? |
+Checked against drawings on 2026-12-28. Heights are above the top of the board; "stock" is JLCPCB's that day.
+
+| Part | Fits? |
 | --- | --- |
-| 3.5 mm (headphones, line out, MIDI) | yes, if the body is at most 6 mm high |
-| USB-A on top of the board | no, about 7 mm high |
-| USB-A sunk into the board | yes, if it is at most 6 mm above the board and does not stick out below it |
-| Volume knob on a usual shaft | no, the shaft sits too high |
-| Thumbwheel, lying flat with its edge in the slot | yes, if it is at most 6 mm thick |
+| 3.5 mm socket: SJ-3523-SMT, three times | yes: 5.0 mm high, and its 2.5 mm nose reaches into the wall. 1401 in stock |
+| Volume wheel: ALPS RK10J12R0A0B, two times 10 kΩ, 15A curve | yes: 2.5 mm high, 14 mm across. 329 in stock. Its rim ends about 1 mm inside the outer face, so it needs a printed disc of about 19 mm on top |
+| USB-A for the Korg | only with the middle of the opening 1.4 to 3.7 mm high, see below |
+
+The metal of a USB-A plug is 4.5 mm high and has to pass the slot, which gives those limits. The socket itself can stay
+behind the wall: a plug that is fully in still leaves 2.3 to 2.9 mm between its handle and the socket, and the wall is
+2 mm.
+
+- Sockets sunk deep into the board are too low: Walta D02-0857-04001 has its middle at 0.7 mm, D02-0863-04002 at −0.8 mm.
+- Usual sockets on top of the board are too high: Kycon KUSBX has it at about 4.2 mm.
+- A 6.3 mm high socket on top of the board would be at about 3.6 mm, with 0.1 to 0.2 mm to spare. SHOU HAN AF 10.0 HC6.3
+  (C456017) seems to be one, going by its name only. Its drawing has not been read.
 
 ## Blocks
 
