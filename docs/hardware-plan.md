@@ -40,6 +40,13 @@ What each module adds, for one voice (a module in a 4-voice cable costs four tim
 | LFO | 2,800 |
 | Sequencer | 3,200 |
 | Clock | 1,600 |
+| Divider | 4,500–5,100 |
+| Euclid | 2,700 |
+| Quantizer | 1,400 with a steady pitch, 5,800 with a moving one |
+| Folder | 2,800 |
+| Sample & Hold | 1,900 |
+| Noise, Glide | 1,500 |
+| Offset | 1,300 |
 | MIDI In, once for all voices | 14,600 |
 | Balcony | 8,900 |
 | Voice Sum, once | 1,900 |
@@ -49,13 +56,13 @@ MIDI In, Balcony and Mixer cost more than their jobs should. They are the first 
 
 ### The program does not fit the chip's own flash
 
-The Daisy's processor has 128 KB of flash inside. The finished program takes 203 KB when built for speed. There are two
+The Daisy's processor has 128 KB of flash inside. The finished program takes 232 KB when built for speed. There are two
 builds (see `firmware/daisy/README.md`):
 
 - **Normal, for speed:** the Daisy bootloader copies it into fast memory. There is room for 256 KB. The bootloader is
   made for C++ programs; that it also starts this one is not proven yet.
-- **Small, without the bootloader:** 119 KB, so it fits, but it needs about 75 % more instructions. It is for the first
-  test of a new board, and it leaves little room for more modules.
+- **Small, without the bootloader:** 129 KB of the 131 KB, so it only just fits, and it needs about 75 % more
+  instructions. It is for the first test of a new board. The next module needs a smaller catalog in this build.
 
 ### Test on the first board
 

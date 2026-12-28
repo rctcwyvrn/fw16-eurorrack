@@ -128,3 +128,10 @@ Also would it make sense to have multiple Daisys what does it add?
 **Did:**
 - Button in the rack window's toolbar (rack-app/src/sending.rs); rack-send is now also a library. Tested against a simulated card on a virtual serial line. Not committed.
 - The user's account may lack access to the boards' USB ports; a NixOS rule is in docs/hardware-plan.md, not applied.
+
+## 03:27 First set of new modules
+**User:** Commit, start working on a set of useful rackkit modules. Do those belong in a seperate repo?
+**Did:**
+- Committed the "Send to card" button. Recommended keeping the modules in this repo.
+- Eight new modules in crates/rack-modules (noise, sample-hold, offset, quantizer, glide, folder, divider, euclid) and patches/random.json; not committed.
+- The small Daisy build is now almost full, and echo or reverb need the Daisy's external memory.

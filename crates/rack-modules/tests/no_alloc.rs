@@ -32,7 +32,7 @@ static ALLOCATOR: Counting = Counting;
 
 #[test]
 fn playing_does_not_allocate() {
-    for name in ["poly", "sequence"] {
+    for name in ["poly", "sequence", "random"] {
         let path = format!("{}/../../patches/{name}.json", env!("CARGO_MANIFEST_DIR"));
         let patch: Patch = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         let output = patch.modules.last().unwrap().id;

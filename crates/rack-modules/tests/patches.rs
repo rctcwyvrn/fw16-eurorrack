@@ -38,7 +38,9 @@ fn poly_plays_a_chord_and_then_is_silent() {
 }
 
 #[test]
-fn sequence_plays_by_itself() {
-    let loud = peak(&mut load("sequence"));
-    assert!(loud > 0.1 && loud < 1.0, "{loud}");
+fn some_patches_play_by_themselves() {
+    for name in ["sequence", "random"] {
+        let loud = peak(&mut load(name));
+        assert!(loud > 0.1 && loud < 1.0, "{name}: {loud}");
+    }
 }

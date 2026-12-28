@@ -4,12 +4,20 @@
 mod adsr;
 mod balcony;
 mod clock;
+mod divider;
+mod euclid;
+mod folder;
 mod gate;
+mod glide;
 mod lfo;
 mod midi_in;
 mod midi_voice;
 mod mixer;
+mod noise;
+mod offset;
 mod output;
+mod quantizer;
+mod sample_hold;
 mod sequencer;
 mod vca;
 mod vcf;
@@ -19,10 +27,18 @@ mod voice_sum;
 pub use adsr::Adsr;
 pub use balcony::Balcony;
 pub use clock::Clock;
+pub use divider::Divider;
+pub use euclid::Euclid;
+pub use folder::Folder;
+pub use glide::Glide;
 pub use lfo::Lfo;
 pub use midi_in::MidiIn;
 pub use mixer::Mixer;
+pub use noise::Noise;
+pub use offset::Offset;
 pub use output::Output;
+pub use quantizer::Quantizer;
+pub use sample_hold::SampleHold;
 pub use sequencer::Sequencer;
 pub use vca::Vca;
 pub use vcf::Vcf;
@@ -36,10 +52,18 @@ pub static CATALOG: &[ModuleKind] = &[
     ModuleKind::of::<MidiIn>(),
     ModuleKind::of::<Balcony>(),
     ModuleKind::of::<Clock>(),
+    ModuleKind::of::<Divider>(),
+    ModuleKind::of::<Euclid>(),
     ModuleKind::of::<Sequencer>(),
+    ModuleKind::of::<Quantizer>(),
+    ModuleKind::of::<Glide>(),
     ModuleKind::of::<Vco>(),
+    ModuleKind::of::<Noise>(),
     ModuleKind::of::<Lfo>(),
+    ModuleKind::of::<SampleHold>(),
+    ModuleKind::of::<Offset>(),
     ModuleKind::of::<Vcf>(),
+    ModuleKind::of::<Folder>(),
     ModuleKind::of::<Adsr>(),
     ModuleKind::of::<Vca>(),
     ModuleKind::of::<Mixer>(),
