@@ -48,3 +48,13 @@ Also would it make sense to have multiple Daisys what does it add?
 - Committed milestone 1, then built nine more modules, MIDI input and knob mapping, and the rack-sim player.
 - Added patches/poly.json and patches/sequence.json; Mixer keeps voices apart, new Voice Sum joins them.
 - Checked live with a muted patch and a virtual MIDI port; nobody has listened to it yet.
+
+## 15:36 milestone 3 start
+**User:** Yes
+**Did:**
+- Committed milestone 2 and started the rack window (egui).
+
+## 15:48 milestone 3
+**Did:**
+- Built crates/rack-app (egui rack window with virtual balcony) and moved sound, MIDI and live patch swapping into crates/rack-host.
+- Additions beyond the plan: piano mode for the computer's keys, MIDI knob learning, a question before unsaved changes are lost, patches/balcony.json.

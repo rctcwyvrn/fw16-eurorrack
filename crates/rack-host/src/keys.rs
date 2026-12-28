@@ -35,6 +35,11 @@ impl Keys {
         Some(self.down.swap_remove(index).1)
     }
 
+    /// All keys go up, for example because another window gets them now. Returns their notes.
+    pub fn release_all(&mut self) -> impl Iterator<Item = u8> + '_ {
+        self.down.drain(..).map(|(_, note)| note)
+    }
+
     /// Moves the piano by octaves, as far as MIDI has notes.
     pub fn shift(&mut self, octaves: i8) {
         self.base = self.base.saturating_add_signed(octaves * 12).clamp(12, 108);

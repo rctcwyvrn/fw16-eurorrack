@@ -1,18 +1,31 @@
 # Framework 16 rack
 
 A modular synth for the Framework 16's expansion bay, built on [RackKit](https://rackkit.dev). So far it runs on
-the computer: patches of real modules, played from a MIDI keyboard or the computer's keys. The hardware comes later.
+the computer: a rack of real modules, patched with cables and played from the virtual balcony, a MIDI keyboard or
+the computer's keys. The hardware comes later.
 
 ```sh
 nix-shell
-cargo run --release -p rack-sim -- patches/sequence.json   # plays by itself
-cargo run --release -p rack-sim -- patches/poly.json       # play a w s e d f ..., or a MIDI keyboard
-cargo run --release -p rack-sim -- --list-midi
+cargo run --release -p rack-app                            # an empty rack
+cargo run --release -p rack-app -- patches/balcony.json    # play the switches with 1 to 8 and Q to I
+cargo run --release -p rack-app -- patches/poly.json       # choose "Piano" or use a MIDI keyboard
+cargo run --release -p rack-sim -- patches/sequence.json   # play a patch without the window
 cargo test --workspace
 ```
 
+In the rack window:
+
+- **Cables:** drag from one socket to another. Drag a cable out of an input to move it or remove it.
+- **Knobs:** drag up and down, slowly with Shift. A double click resets. A right click lets a knob follow one on a
+  MIDI keyboard.
+- **Modules:** add them from the menu, drag them by their title, right-click the title to remove them.
+
+The crates:
+
 - `crates/rack-graph`: the patch format and the engine. It is `no_std`, so it can also run on the Daisy.
 - `crates/rack-modules`: the modules, one per file.
-- `crates/rack-sim`: the player for the computer.
+- `crates/rack-host`: sound output, MIDI input and changing the patch while it plays, on the computer.
+- `crates/rack-app`: the rack window.
+- `crates/rack-sim`: a player for the terminal.
 
 Licensed under the GPLv3, as RackKit's core requires.

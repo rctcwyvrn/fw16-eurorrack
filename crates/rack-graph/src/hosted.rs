@@ -1,7 +1,7 @@
 use alloc::boxed::Box;
 use rackkit_core::prelude::*;
 
-use crate::{BLOCK, Module};
+use crate::{BLOCK, Module, position_to_value};
 
 /// A processor with its own knob values.
 ///
@@ -41,16 +41,7 @@ impl<P: Processor> Module for Hosted<P> {
         let Some(param) = self.params.list_all().find(|param| param.key() == key) else {
             return false;
         };
-        let position = position.clamp(0.0, 1.0);
-        let value = match &param {
-            // a frequency knob is logarithmic, and only the knob itself knows its scale
-            Param::F32(knob) => {
-                knob.set_position(position);
-                knob.display()
-            }
-            _ => param.min() + position * (param.max() - param.min()),
-        };
-        self.set_param(key, value)
+        self.set_param(key, position_to_value(&param, position))
     }
 
     fn process(&mut self, block: &mut AudioBlock, events: &[Event]) {

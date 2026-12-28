@@ -3,7 +3,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
 
-use crate::{Cable, KnobMap, Socket};
+use crate::{Cable, KnobMap, Place, Socket};
 
 /// The version of the patch format this crate reads and writes.
 pub const PATCH_VERSION: u32 = 1;
@@ -31,6 +31,8 @@ pub struct ModuleEntry {
     /// The Daisy that runs the module. Reserved: the engine ignores it until there are two.
     #[serde(default)]
     pub chip: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<Place>,
 }
 
 impl Default for Patch {
@@ -43,7 +45,13 @@ impl Patch {
     /// Adds a module with the next free id and returns the id.
     pub fn add(&mut self, kind: &str) -> u16 {
         let id = self.modules.iter().map(|module| module.id + 1).max().unwrap_or(0);
-        self.modules.push(ModuleEntry { id, kind: kind.into(), params: BTreeMap::new(), chip: 0 });
+        self.modules.push(ModuleEntry {
+            id,
+            kind: kind.into(),
+            params: BTreeMap::new(),
+            chip: 0,
+            place: None,
+        });
         id
     }
 

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/rack-graph", "crates/rack-modules", "crates/rack-sim"]
+members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,6 +10,7 @@ rust-version = "1.95"
 license = "GPL-3.0-only"
 
 [workspace.dependencies]
+rack-host = { path = "crates/rack-host" }
 rack-modules = { path = "crates/rack-modules" }
 rack-graph = { path = "crates/rack-graph" }
 # Pre-1.0: pinned exactly, because any release may change the API.
@@ -18,3 +19,5 @@ rackkit-dsp = { version = "=0.1.0", default-features = false }
 rackkit-place = { version = "=0.1.0", default-features = false, features = ["alloc"] }
 serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
 serde_json = "1"
+anyhow = "1"
+rtrb = "0.4"

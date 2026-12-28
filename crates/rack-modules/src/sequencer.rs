@@ -10,42 +10,42 @@ pub struct SequencerParams {
     pub length: ParamI32,
     #[param(key = "step1", name = "Step 1", default = 0, min = -24, max = 24)]
     pub step1: ParamI32,
-    #[param(key = "on1", name = "On 1", default = true)]
-    pub on1: ParamBool,
     #[param(key = "step2", name = "Step 2", default = 0, min = -24, max = 24)]
     pub step2: ParamI32,
-    #[param(key = "on2", name = "On 2", default = true)]
-    pub on2: ParamBool,
     #[param(key = "step3", name = "Step 3", default = 0, min = -24, max = 24)]
     pub step3: ParamI32,
-    #[param(key = "on3", name = "On 3", default = true)]
-    pub on3: ParamBool,
     #[param(key = "step4", name = "Step 4", default = 0, min = -24, max = 24)]
     pub step4: ParamI32,
-    #[param(key = "on4", name = "On 4", default = true)]
-    pub on4: ParamBool,
     #[param(key = "step5", name = "Step 5", default = 0, min = -24, max = 24)]
     pub step5: ParamI32,
-    #[param(key = "on5", name = "On 5", default = true)]
-    pub on5: ParamBool,
     #[param(key = "step6", name = "Step 6", default = 0, min = -24, max = 24)]
     pub step6: ParamI32,
-    #[param(key = "on6", name = "On 6", default = true)]
-    pub on6: ParamBool,
     #[param(key = "step7", name = "Step 7", default = 0, min = -24, max = 24)]
     pub step7: ParamI32,
-    #[param(key = "on7", name = "On 7", default = true)]
-    pub on7: ParamBool,
     #[param(key = "step8", name = "Step 8", default = 0, min = -24, max = 24)]
     pub step8: ParamI32,
-    #[param(key = "on8", name = "On 8", default = true)]
-    pub on8: ParamBool,
     /// Each rise plays the next step
     #[param(key = "clock", name = "Clock", min = 0.0, max = 5.0)]
     pub clock: CvInput,
     /// While it is high, the next step is step 1
     #[param(key = "reset", name = "Reset", min = 0.0, max = 5.0)]
     pub reset: CvInput,
+    #[param(key = "on1", name = "On 1", default = true)]
+    pub on1: ParamBool,
+    #[param(key = "on2", name = "On 2", default = true)]
+    pub on2: ParamBool,
+    #[param(key = "on3", name = "On 3", default = true)]
+    pub on3: ParamBool,
+    #[param(key = "on4", name = "On 4", default = true)]
+    pub on4: ParamBool,
+    #[param(key = "on5", name = "On 5", default = true)]
+    pub on5: ParamBool,
+    #[param(key = "on6", name = "On 6", default = true)]
+    pub on6: ParamBool,
+    #[param(key = "on7", name = "On 7", default = true)]
+    pub on7: ParamBool,
+    #[param(key = "on8", name = "On 8", default = true)]
+    pub on8: ParamBool,
 }
 
 impl SequencerParams {

@@ -8,11 +8,10 @@ license.workspace = true
 
 [dependencies]
 rack-graph.workspace = true
+rack-host.workspace = true
 rack-modules.workspace = true
 rackkit-core.workspace = true
 serde_json.workspace = true
-anyhow = "1"
-cpal = "0.18"
+anyhow.workspace = true
 crossterm = "0.29"
-midir = "0.11"
-rtrb = "0.4"
+rtrb.workspace = true

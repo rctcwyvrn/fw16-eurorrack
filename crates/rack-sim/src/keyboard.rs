@@ -11,14 +11,14 @@ use crossterm::terminal::{disable_raw_mode, enable_raw_mode, supports_keyboard_e
 use rackkit_core::prelude::{MidiMessage, Note};
 use rtrb::Producer;
 
-use crate::keys::Keys;
+use rack_host::{Command, Keys};
 
 /// Many terminals do not tell when a key goes up. A note then ends this long after the last sign
 /// of its key, which is longer than the pause before a held key repeats.
 const HOLD: Duration = Duration::from_millis(600);
 
 /// Plays the computer's keys until Esc or Ctrl+C.
-pub fn run(mut queue: Producer<MidiMessage>) -> Result<()> {
+pub fn run(mut queue: Producer<Command>) -> Result<()> {
     if !stdin().is_terminal() {
         println!("no terminal: playing until the program is stopped");
         loop {
@@ -35,7 +35,7 @@ pub fn run(mut queue: Producer<MidiMessage>) -> Result<()> {
     let mut held: Vec<(char, Instant)> = Vec::new();
     let mut send = |message| {
         // full only if the sound has stopped
-        let _ = queue.push(message);
+        let _ = queue.push(Command::Midi(message));
     };
     let on = |key| MidiMessage::NoteOn { note: Note::new(0, key), velocity: 0.8 };
     let off = |key| MidiMessage::NoteOff { note: Note::new(0, key), velocity: 0.5 };

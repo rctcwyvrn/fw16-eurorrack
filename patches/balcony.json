@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": 0,
+      "kind": "balcony",
+      "params": {
+        "knob1": 50,
+        "knob2": 30
+      }
+    },
+    {
+      "id": 1,
+      "kind": "vco",
+      "params": {
+        "tune": -12
+      }
+    },
+    {
+      "id": 2,
+      "kind": "vcf",
+      "params": {
+        "cutoff": 250,
+        "resonance": 45,
+        "amount": 100
+      }
+    },
+    {
+      "id": 3,
+      "kind": "adsr",
+      "params": {
+        "attack": 4,
+        "decay": 250,
+        "sustain": 60,
+        "release": 300
+      }
+    },
+    {
+      "id": 4,
+      "kind": "vca",
+      "params": {}
+    },
+    {
+      "id": 5,
+      "kind": "output",
+      "params": {
+        "volume": 40
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 0,
+        "key": "pitch"
+      },
+      "to": {
+        "module": 1,
+        "key": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "gate"
+      },
+      "to": {
+        "module": 3,
+        "key": "gate"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "out"
+      },
+      "to": {
+        "module": 2,
+        "key": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "knob1"
+      },
+      "to": {
+        "module": 2,
+        "key": "cv"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "key": "out"
+      },
+      "to": {
+        "module": 4,
+        "key": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "key": "out"
+      },
+      "to": {
+        "module": 4,
+        "key": "level"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "key": "out"
+      },
+      "to": {
+        "module": 5,
+        "key": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "key": "out"
+      },
+      "to": {
+        "module": 5,
+        "key": "right"
+      }
+    }
+  ],
+  "knobs": []
+}

@@ -17,7 +17,21 @@ let
 in
 { pkgs ? import nixpkgs { overlays = [ rustOverlay ]; } }:
 
+let
+  # The rack window opens these at run time, so the linker does not know them.
+  windowLibraries = with pkgs; [
+    wayland
+    libxkbcommon
+    libGL
+    vulkan-loader
+    libx11
+    libxcursor
+    libxi
+    libxcb
+  ];
+in
 pkgs.mkShell {
+  LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath windowLibraries;
   packages = [
     (pkgs.rust-bin.stable."1.100.0".default.override {
       extensions = [ "rust-src" "rustfmt" "clippy" ];

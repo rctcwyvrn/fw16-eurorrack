@@ -1,14 +1,11 @@
 //! Plays a patch file.
 
 mod args;
-mod audio;
-mod blocks;
 mod keyboard;
-mod keys;
-mod midi;
 
 use anyhow::{Context, Result};
 use rack_graph::{Engine, Patch};
+use rack_host::{Blocks, Command, audio, midi};
 use rack_modules::CATALOG;
 
 use args::Args;
@@ -35,10 +32,15 @@ fn main() -> Result<()> {
         .with_context(|| format!("cannot load {path}"))?;
 
     // each queue has one writer, so that no thread ever waits for another
-    let (from_midi, midi_queue) = rtrb::RingBuffer::new(256);
+    let (mut from_midi, midi_queue) = rtrb::RingBuffer::new(256);
     let (from_keys, keys_queue) = rtrb::RingBuffer::new(256);
     // these stop when they are dropped, so they stay until the end
-    let _stream = audio::play(engine, vec![midi_queue, keys_queue])?;
-    let _midi = midi::connect(args.midi.as_deref(), from_midi)?;
+    let (blocks, _retired) = Blocks::new(Box::new(engine), vec![midi_queue, keys_queue]);
+    let _stream = audio::play(blocks)?;
+    let keyboard = midi::connect(args.midi.as_deref(), move |message| {
+        // full only if the sound has stopped, and then nobody hears the note anyway
+        let _ = from_midi.push(Command::Midi(message));
+    })?;
+    println!("MIDI: {}", keyboard.as_ref().map_or("no keyboard found", |keyboard| &keyboard.name));
     keyboard::run(from_keys)
 }

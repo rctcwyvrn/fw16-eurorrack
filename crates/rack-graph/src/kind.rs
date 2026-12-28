@@ -1,5 +1,6 @@
 use alloc::boxed::Box;
-use rackkit_core::prelude::Params;
+use alloc::vec::Vec;
+use rackkit_core::prelude::{Param, Params};
 
 use crate::hosted::Hosted;
 use crate::{MAX_CHANNELS, MAX_INPUTS, Module, ModuleSpec, RackModule, VOICES, Voicing};
@@ -8,6 +9,7 @@ use crate::{MAX_CHANNELS, MAX_INPUTS, Module, ModuleSpec, RackModule, VOICES, Vo
 pub struct ModuleKind {
     pub spec: ModuleSpec,
     pub(crate) make: fn(f32) -> Box<dyn Module>,
+    params: fn() -> Vec<Param>,
 }
 
 impl ModuleKind {
@@ -42,6 +44,12 @@ impl ModuleKind {
                 main_out: M::MAIN_OUT,
             },
             make: Hosted::<M>::boxed,
+            params: || M::Params::default().list_all().collect(),
         }
+    }
+
+    /// The knobs in the order of the front panel, each with its default value.
+    pub fn params(&self) -> Vec<Param> {
+        (self.params)()
     }
 }

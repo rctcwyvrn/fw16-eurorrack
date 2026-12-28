@@ -1,0 +1,18 @@
+[package]
+name = "rack-host"
+description = "Runs the engine on the computer: sound output, MIDI input, and changes while it plays."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-graph.workspace = true
+rackkit-core.workspace = true
+anyhow.workspace = true
+rtrb.workspace = true
+cpal = "0.18"
+midir = "0.11"
+
+[dev-dependencies]
+rack-modules.workspace = true

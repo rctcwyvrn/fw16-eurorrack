@@ -1,7 +1,6 @@
 use anyhow::{Result, anyhow};
 use midir::{MidiInput, MidiInputConnection};
 use rackkit_core::prelude::MidiMessage;
-use rtrb::Producer;
 
 const CLIENT: &str = "rack-sim";
 
@@ -11,22 +10,25 @@ pub fn ports() -> Result<Vec<String>> {
     Ok(input.ports().iter().filter_map(|port| input.port_name(port).ok()).collect())
 }
 
-/// Sends the messages of a keyboard to `queue` until the connection is dropped.
+/// An open keyboard. It closes when this is dropped.
+pub struct Keyboard {
+    pub name: String,
+    _connection: MidiInputConnection<()>,
+}
+
+/// Calls `send` for each message of a keyboard, on a thread of its own.
 ///
 /// Without `wanted`, no keyboard is fine: the computer's keys still work.
 pub fn connect(
     wanted: Option<&str>,
-    mut queue: Producer<MidiMessage>,
-) -> Result<Option<MidiInputConnection<()>>> {
+    mut send: impl FnMut(MidiMessage) + Send + 'static,
+) -> Result<Option<Keyboard>> {
     let input = MidiInput::new(CLIENT)?;
     let names = ports()?;
     let Some(name) = choose(&names, wanted) else {
         return match wanted {
             Some(wanted) => Err(anyhow!("no MIDI input is called \"{wanted}\"")),
-            None => {
-                println!("MIDI: no keyboard found");
-                Ok(None)
-            }
+            None => Ok(None),
         };
     };
     let ports = input.ports();
@@ -34,17 +36,15 @@ pub fn connect(
         .iter()
         .find(|port| input.port_name(port).is_ok_and(|port| port == *name))
         .ok_or_else(|| anyhow!("{name} was unplugged"))?;
-    println!("MIDI: {name}");
     let forward = move |_time: u64, bytes: &[u8], _: &mut ()| {
         if let Some(message) = MidiMessage::from_bytes(bytes) {
-            // full only if the sound has stopped, and then nobody hears the note anyway
-            let _ = queue.push(message);
+            send(message);
         }
     };
     let connection = input
         .connect(port, "notes", forward, ())
         .map_err(|problem| anyhow!("cannot open {name}: {problem}"))?;
-    Ok(Some(connection))
+    Ok(Some(Keyboard { name: name.clone(), _connection: connection }))
 }
 
 /// Linux always has a "Midi Through" port, which is not a keyboard.
@@ -68,12 +68,13 @@ mod tests {
 
         let keyboard = MidiOutput::new("rack-sim test").unwrap();
         let mut keyboard = keyboard.create_virtual("fake keyboard").unwrap();
-        let (sender, mut queue) = rtrb::RingBuffer::new(8);
-        let _connection = connect(Some("fake keyboard"), sender).unwrap().unwrap();
+        let (sender, received) = std::sync::mpsc::channel();
+        let send = move |message| sender.send(message).unwrap();
+        let _keyboard = connect(Some("fake keyboard"), send).unwrap().unwrap();
         keyboard.send(&[0x90, 60, 127]).unwrap();
         std::thread::sleep(std::time::Duration::from_millis(100));
         let note = Note::new(0, 60);
-        assert_eq!(queue.pop(), Ok(MidiMessage::NoteOn { note, velocity: 1.0 }));
+        assert_eq!(received.try_recv(), Ok(MidiMessage::NoteOn { note, velocity: 1.0 }));
     }
 
     #[test]

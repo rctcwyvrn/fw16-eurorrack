@@ -1,0 +1,21 @@
+[package]
+name = "rack-app"
+description = "The rack window: patch modules with cables and play them."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-graph.workspace = true
+rack-host.workspace = true
+rack-modules.workspace = true
+rackkit-core.workspace = true
+anyhow.workspace = true
+rtrb.workspace = true
+serde_json.workspace = true
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "wayland", "wgpu", "x11"] }
+rfd = "0.18"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", features = ["wgpu", "snapshot"] }
