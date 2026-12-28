@@ -142,3 +142,15 @@ Also would it make sense to have multiple Daisys what does it add?
 - Committed the eight modules. The small Daisy build now has only the modules of sequence.json and poly.json.
 - Echo (can follow a clock) and Reverb in crates/rack-modules, patches/space.json; the Daisy puts their memory in its 64 MB chip (heaps.rs, external.rs). daisy-embassy caches the wrong address for it, worked around in memory.rs.
 - Program memory in the normal build raised from 256 to 320 KB. Not committed, nothing tried on a board.
+
+## 06:27 Drums
+**User:** Yes
+**Did:**
+- Committed echo, reverb and the Daisy changes.
+- Kick (with a pitch input), Snare and Hi-Hat (closed cuts off open) in crates/rack-modules, patches/drums.json. Not committed.
+- The normal Daisy build has about 33 KB left, room for about three more modules.
+
+## 07:16 Drums committed, PCB software
+**User:** Commit, is there a tex t based declarative pcb design software?
+**Did:**
+- Committed the drums. Looked up text-based PCB tools (atopile, tscircuit, SKiDL and others).

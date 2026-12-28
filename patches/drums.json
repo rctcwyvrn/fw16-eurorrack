@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": 0,
+      "kind": "balcony",
+      "params": {}
+    },
+    {
+      "id": 1,
+      "kind": "clock",
+      "params": {
+        "tempo": 112,
+        "beat": 2
+      }
+    },
+    {
+      "id": 2,
+      "kind": "euclid",
+      "params": {
+        "steps": 16,
+        "hits": 5
+      }
+    },
+    {
+      "id": 3,
+      "kind": "euclid",
+      "params": {
+        "steps": 8,
+        "hits": 1,
+        "rotate": 4
+      }
+    },
+    {
+      "id": 4,
+      "kind": "euclid",
+      "params": {
+        "steps": 16,
+        "hits": 11
+      }
+    },
+    {
+      "id": 5,
+      "kind": "euclid",
+      "params": {
+        "steps": 16,
+        "hits": 1,
+        "rotate": 2
+      }
+    },
+    {
+      "id": 6,
+      "kind": "kick",
+      "params": {
+        "decay": 450
+      }
+    },
+    {
+      "id": 7,
+      "kind": "snare",
+      "params": {}
+    },
+    {
+      "id": 8,
+      "kind": "hat",
+      "params": {}
+    },
+    {
+      "id": 9,
+      "kind": "kick",
+      "params": {
+        "tune": 55,
+        "punch": 15,
+        "decay": 1800,
+        "drive": 45
+      }
+    },
+    {
+      "id": 10,
+      "kind": "mixer",
+      "params": {
+        "level1": 100,
+        "level2": 75,
+        "level3": 35,
+        "level4": 70
+      }
+    },
+    {
+      "id": 11,
+      "kind": "output",
+      "params": {
+        "volume": 45
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "key": "clock"
+      },
+      "to": {
+        "module": 2,
+        "key": "clock"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "reset"
+      },
+      "to": {
+        "module": 2,
+        "key": "reset"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "clock"
+      },
+      "to": {
+        "module": 3,
+        "key": "clock"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "reset"
+      },
+      "to": {
+        "module": 3,
+        "key": "reset"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "clock"
+      },
+      "to": {
+        "module": 4,
+        "key": "clock"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "reset"
+      },
+      "to": {
+        "module": 4,
+        "key": "reset"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "clock"
+      },
+      "to": {
+        "module": 5,
+        "key": "clock"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "key": "reset"
+      },
+      "to": {
+        "module": 5,
+        "key": "reset"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "key": "out"
+      },
+      "to": {
+        "module": 6,
+        "key": "trigger"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "key": "out"
+      },
+      "to": {
+        "module": 7,
+        "key": "trigger"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "key": "out"
+      },
+      "to": {
+        "module": 8,
+        "key": "closed"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "key": "out"
+      },
+      "to": {
+        "module": 8,
+        "key": "open"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "gate"
+      },
+      "to": {
+        "module": 9,
+        "key": "trigger"
+      }
+    },
+    {
+      "from": {
+        "module": 0,
+        "key": "pitch"
+      },
+      "to": {
+        "module": 9,
+        "key": "pitch"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "key": "out"
+      },
+      "to": {
+        "module": 10,
+        "key": "in1"
+      }
+    },
+    {
+      "from": {
+        "module": 7,
+        "key": "out"
+      },
+      "to": {
+        "module": 10,
+        "key": "in2"
+      }
+    },
+    {
+      "from": {
+        "module": 8,
+        "key": "out"
+      },
+      "to": {
+        "module": 10,
+        "key": "in3"
+      }
+    },
+    {
+      "from": {
+        "module": 9,
+        "key": "out"
+      },
+      "to": {
+        "module": 10,
+        "key": "in4"
+      }
+    },
+    {
+      "from": {
+        "module": 10,
+        "key": "out"
+      },
+      "to": {
+        "module": 11,
+        "key": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 10,
+        "key": "out"
+      },
+      "to": {
+        "module": 11,
+        "key": "right"
+      }
+    }
+  ],
+  "knobs": []
+}

@@ -7,11 +7,15 @@ mod adsr;
 mod balcony;
 mod clock;
 mod divider;
+mod drum_body;
 mod echo;
 mod euclid;
 mod folder;
 mod gate;
 mod glide;
+mod hat;
+mod hit;
+mod kick;
 mod lfo;
 mod midi_in;
 mod midi_voice;
@@ -24,6 +28,7 @@ mod quantizer;
 mod reverb;
 mod sample_hold;
 mod sequencer;
+mod snare;
 mod vca;
 mod vcf;
 mod vco;
@@ -37,6 +42,8 @@ pub use echo::Echo;
 pub use euclid::Euclid;
 pub use folder::Folder;
 pub use glide::Glide;
+pub use hat::Hat;
+pub use kick::Kick;
 pub use lfo::Lfo;
 pub use midi_in::MidiIn;
 pub use mixer::Mixer;
@@ -47,6 +54,7 @@ pub use quantizer::Quantizer;
 pub use reverb::Reverb;
 pub use sample_hold::SampleHold;
 pub use sequencer::Sequencer;
+pub use snare::Snare;
 pub use vca::Vca;
 pub use vcf::Vcf;
 pub use vco::Vco;
@@ -70,6 +78,9 @@ pub static CATALOG: &[ModuleKind] = &[
     ModuleKind::of::<Glide>(),
     ModuleKind::of::<Vco>(),
     ModuleKind::of::<Noise>(),
+    ModuleKind::of::<Kick>(),
+    ModuleKind::of::<Snare>(),
+    ModuleKind::of::<Hat>(),
     ModuleKind::of::<Lfo>(),
     ModuleKind::of::<SampleHold>(),
     ModuleKind::of::<Offset>(),

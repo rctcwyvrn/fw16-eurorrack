@@ -47,6 +47,9 @@ What each module adds, for one voice (a module in a 4-voice cable costs four tim
 | Sample & Hold | 1,900 |
 | Noise, Glide | 1,500 |
 | Offset | 1,300 |
+| Kick | 5,300 |
+| Snare | 6,500 |
+| Hi-Hat | 12,600 |
 | Echo, once | 7,000 |
 | Reverb, once | 35,600 |
 | MIDI In, once for all voices | 14,600 |
@@ -58,8 +61,8 @@ MIDI In, Balcony and Mixer cost more than their jobs should. They are the first 
 
 ### The program does not fit the chip's own flash
 
-The Daisy's processor has 128 KB of flash inside. The finished program takes 263 KB when built for speed. There are two
-builds (see `firmware/daisy/README.md`):
+The Daisy's processor has 128 KB of flash inside. The finished program takes 294 KB when built for speed, and
+about 10 KB more for each new module. There are two builds (see `firmware/daisy/README.md`):
 
 - **Normal, for speed:** the Daisy bootloader copies it into fast memory. There is room for 327 KB. The bootloader is
   made for C++ programs; that it also starts this one is not proven yet.

@@ -10,6 +10,7 @@ nix-shell
 cargo run --release -p rack-app                            # an empty rack
 cargo run --release -p rack-app -- patches/balcony.json    # play the switches with 1 to 8 and Q to I
 cargo run --release -p rack-app -- patches/poly.json       # choose "Piano" or use a MIDI keyboard
+cargo run --release -p rack-app -- patches/drums.json      # a beat; the switches play a bass over it
 cargo run --release -p rack-app -- patches/space.json      # plays by itself, with echo and reverb
 cargo run --release -p rack-sim -- patches/sequence.json   # play a patch without the window
 cargo test --workspace
