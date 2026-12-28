@@ -47,6 +47,8 @@ What each module adds, for one voice (a module in a 4-voice cable costs four tim
 | Sample & Hold | 1,900 |
 | Noise, Glide | 1,500 |
 | Offset | 1,300 |
+| Echo, once | 7,000 |
+| Reverb, once | 35,600 |
 | MIDI In, once for all voices | 14,600 |
 | Balcony | 8,900 |
 | Voice Sum, once | 1,900 |
@@ -56,13 +58,19 @@ MIDI In, Balcony and Mixer cost more than their jobs should. They are the first 
 
 ### The program does not fit the chip's own flash
 
-The Daisy's processor has 128 KB of flash inside. The finished program takes 232 KB when built for speed. There are two
+The Daisy's processor has 128 KB of flash inside. The finished program takes 263 KB when built for speed. There are two
 builds (see `firmware/daisy/README.md`):
 
-- **Normal, for speed:** the Daisy bootloader copies it into fast memory. There is room for 256 KB. The bootloader is
+- **Normal, for speed:** the Daisy bootloader copies it into fast memory. There is room for 327 KB. The bootloader is
   made for C++ programs; that it also starts this one is not proven yet.
-- **Small, without the bootloader:** 129 KB of the 131 KB, so it only just fits, and it needs about 75 % more
-  instructions. It is for the first test of a new board. The next module needs a smaller catalog in this build.
+- **Small, without the bootloader:** 115 KB of the 131 KB. It needs about 75 % more instructions, and it knows only the
+  modules of `sequence.json` and `poly.json`. It is for the first test of a new board.
+
+### Echo and reverb need the memory chip
+
+Their sound is in the Daisy's 64 MB memory chip, because an echo takes 384 KB and a reverb 544 KB. RackKit measured its
+reverb on a real Daisy with the same chip: 24 % of the processor. So a patch has space for one, and `poly.json` with a
+reverb may be too much. The echo took 1 %.
 
 ### Test on the first board
 

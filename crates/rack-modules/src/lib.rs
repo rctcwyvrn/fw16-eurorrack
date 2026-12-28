@@ -1,10 +1,13 @@
 //! The modules of the rack. Each file has one RackKit processor.
 #![no_std]
 
+extern crate alloc;
+
 mod adsr;
 mod balcony;
 mod clock;
 mod divider;
+mod echo;
 mod euclid;
 mod folder;
 mod gate;
@@ -16,7 +19,9 @@ mod mixer;
 mod noise;
 mod offset;
 mod output;
+mod pulse_time;
 mod quantizer;
+mod reverb;
 mod sample_hold;
 mod sequencer;
 mod vca;
@@ -28,6 +33,7 @@ pub use adsr::Adsr;
 pub use balcony::Balcony;
 pub use clock::Clock;
 pub use divider::Divider;
+pub use echo::Echo;
 pub use euclid::Euclid;
 pub use folder::Folder;
 pub use glide::Glide;
@@ -38,6 +44,7 @@ pub use noise::Noise;
 pub use offset::Offset;
 pub use output::Output;
 pub use quantizer::Quantizer;
+pub use reverb::Reverb;
 pub use sample_hold::SampleHold;
 pub use sequencer::Sequencer;
 pub use vca::Vca;
@@ -46,6 +53,10 @@ pub use vco::Vco;
 pub use voice_sum::VoiceSum;
 
 use rack_graph::ModuleKind;
+
+/// Added inside echoes: far too quiet to hear, but it keeps a fading tail away from the tiny numbers
+/// that make a computer's processor slow.
+const QUIET: f32 = 1e-12;
 
 /// Every kind of module that a patch can use.
 pub static CATALOG: &[ModuleKind] = &[
@@ -68,5 +79,7 @@ pub static CATALOG: &[ModuleKind] = &[
     ModuleKind::of::<Vca>(),
     ModuleKind::of::<Mixer>(),
     ModuleKind::of::<VoiceSum>(),
+    ModuleKind::of::<Echo>(),
+    ModuleKind::of::<Reverb>(),
     ModuleKind::of::<Output>(),
 ];

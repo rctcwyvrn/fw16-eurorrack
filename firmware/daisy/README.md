@@ -38,5 +38,6 @@ With an ESP32 on its serial line, the Daisy plays the patch that is stored there
 ## Not there yet
 
 - A USB keyboard directly on the Daisy (pins 36 and 37).
-- A patch that needs more memory than the 256 KB for engines stops the program. `poly.json` needs 30 KB, twice while it
-  changes.
+- Echo and Reverb keep their sound in the 64 MB memory chip. The program tests the chip at the start. If the test fails,
+  everything else still plays, but a patch with one of these modules stops the program (fast blinking light).
+- The small program knows only the modules of `sequence.json` and `poly.json`, and refuses other patches.

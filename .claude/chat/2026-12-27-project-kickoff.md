@@ -135,3 +135,10 @@ Also would it make sense to have multiple Daisys what does it add?
 - Committed the "Send to card" button. Recommended keeping the modules in this repo.
 - Eight new modules in crates/rack-modules (noise, sample-hold, offset, quantizer, glide, folder, divider, euclid) and patches/random.json; not committed.
 - The small Daisy build is now almost full, and echo or reverb need the Daisy's external memory.
+
+## 06:12 Echo and reverb
+**User:** Commit, shrink, and B
+**Did:**
+- Committed the eight modules. The small Daisy build now has only the modules of sequence.json and poly.json.
+- Echo (can follow a clock) and Reverb in crates/rack-modules, patches/space.json; the Daisy puts their memory in its 64 MB chip (heaps.rs, external.rs). daisy-embassy caches the wrong address for it, worked around in memory.rs.
+- Program memory in the normal build raised from 256 to 320 KB. Not committed, nothing tried on a board.

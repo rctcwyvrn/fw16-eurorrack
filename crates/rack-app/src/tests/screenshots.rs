@@ -12,7 +12,7 @@ use crate::theme;
 fn screenshots() {
     let folder = format!("{}/../../target/screenshots", env!("CARGO_MANIFEST_DIR"));
     std::fs::create_dir_all(&folder).unwrap();
-    for name in ["empty", "poly", "sequence", "random", "balcony"] {
+    for name in ["empty", "poly", "sequence", "random", "space", "balcony"] {
         let (link, _blocks) = Link::new();
         let mut app = App::new(link);
         if name != "empty" {

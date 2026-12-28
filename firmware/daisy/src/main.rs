@@ -7,7 +7,10 @@
 extern crate alloc;
 
 mod audio;
+mod catalog;
 mod esp32;
+mod external;
+mod heaps;
 mod listener;
 mod memory;
 mod meter;
@@ -22,10 +25,10 @@ use embassy_stm32::interrupt;
 use embassy_stm32::interrupt::{InterruptExt, Priority};
 use embassy_sync::mutex::Mutex;
 use embassy_time::{Duration, Timer};
-use rack_modules::CATALOG;
 use rack_player::Card;
 use static_cell::StaticCell;
 
+use catalog::CATALOG;
 use listener::{Listener, SharedCard};
 
 const SAMPLE_RATE: f32 = 48_000.0;
@@ -50,10 +53,15 @@ unsafe fn UART4() {
 async fn main(spawner: Spawner) {
     let mut core = cortex_m::Peripherals::take().expect("nothing took them before");
     takeover::clean(&mut core);
-    memory::init(&mut core);
     meter::init(&mut core);
     let p = embassy_stm32::init(daisy_embassy::default_rcc());
     let mut board = new_daisy_board!(p);
+    // the small program has no module that needs the memory chip, and one thing less that can fail
+    let external = match cfg!(feature = "alone") {
+        true => None,
+        false => external::start(board.sdram, &mut core),
+    };
+    memory::init(&mut core, external);
 
     let (card, blocks) = Card::new(CATALOG, SAMPLE_RATE);
     let card = CARD.init(Mutex::new(card));
