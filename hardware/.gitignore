@@ -1,2 +1,5 @@
 # what was open in KiCad last
 *.kicad_prl
+# made by a running KiCad
+.history/
+*.lck

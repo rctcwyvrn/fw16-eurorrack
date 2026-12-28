@@ -73,6 +73,19 @@ volume by commands from a program and is not needed for that.
 | 38 | 3.3 V for the MIDI input |
 | 39 | 5 V in |
 
+## Where the parts sit
+
+Seen from above, with the back of the laptop at the top. From left to right along the back edge: volume wheel,
+headphones, line out, a gap for a part of the shell, round MIDI, USB-C for the Korg.
+
+- The Daisy lies on the left behind the wheel, with its USB socket to the right and its sound pins near the wheel. There
+  are 30 mm between it and the plug on the board for the short USB cable.
+- Framework puts a metal plate 0.1 mm under the first 15 mm of the board, and leaves 0.3 mm up to 23 mm. So the Daisy's
+  pins start at 24 mm. Below them are 1.4 mm: cut them short.
+- The Daisy is 4.9 mm high soldered flat, about 7.4 mm on the pins it may come with. There is room for 8.6 mm.
+- One fan connector at each side, where Framework's model has the ends of the fan cables. Which fan is "0" is not known
+  yet, and neither is which side of the cable has its contacts.
+
 ## To prove on the desk first
 
 - The Daisy's own USB socket must work with a cable that carries no 5 V, also in both installers. The board already

@@ -236,3 +236,11 @@ Also would it make sense to have multiple Daisys what does it add?
 - Committed the findings (87d62ba). Schematic now has USB-C (Same Sky UJ20-C-H-G-SMT-15B), the ALPS wheel and SJ-3523-SMT jacks; two own footprints in hardware/card/lib.
 - Found that plug handles must pass the slot, so the board edge moves forward to 2.4 mm from the outer face.
 - KiCad's check and check_wiring.py pass. Schematic change not committed.
+
+## 13:23 First placement
+**User:** yes
+**Asked:** Shall I commit these schematic changes to the local repo, then draw the Daisy's footprint and do that first placement in KiCad?
+**Did:**
+- Committed the schematic (e3d0890). Drew footprints for the Daisy and the board's shape; placed all 58 parts, no overlaps. Not committed.
+- Used a hidden, sandboxed KiCad; the user's own was not touched. Lesson written in ~/.claude/lessons.
+- Daisy pins must stay 23 mm or more from the back; fan connectors go left and right.
