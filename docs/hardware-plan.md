@@ -186,9 +186,9 @@ for $14.95. Until then a USB keyboard can play the card through the computer (`r
 
 ## To settle before the PCB
 
-1. **The sockets.** USB-A, 3.5 mm round MIDI (with an adapter cable for the KeyStep), headphones, line out and the volume
-   knob have to reach the back of the laptop. The size of the opening there is not measured yet. The knob sets the
-   volume in the circuit itself, so it works whatever a patch does.
+1. **The sockets.** The bay's shell has a slot of 112 × 6.9 mm at the back, behind a clip-in cover. The 3.5 mm sockets fit.
+   USB-A has to be sunk into the board, and the volume knob has to be a flat thumbwheel. See
+   [the plan of the board](schematic-plan.md).
 2. **The laptop's fans.** The bay's shell holds two of the laptop's fans, and they get their power and control through
    the card. So the board needs both fan connectors and passes their wires straight through (12 V, speed, control).
    The FPGA card's project has a drawing of the connector.

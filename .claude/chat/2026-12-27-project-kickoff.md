@@ -204,3 +204,19 @@ Also would it make sense to have multiple Daisys what does it add?
 - Committed the removal and MIDI Pads as d268d24.
 - Daisy: round MIDI on pin 15 (round_midi.rs), the last patch is stored after 5 s of playing (flash.rs, keeper.rs), `rack-send --install` restarts it into its installer (installer.rs) and install.sh uses it. LINK_VERSION 4.
 - 109 tests pass, all Daisy builds fit; nothing tried on a board. Not committed.
+
+## 12:44 Slot measured, schematic waits for Konnect
+**User:** yes
+**Asked:** Shall I commit this work to the local repo and then start the main schematic in KiCad?
+**Did:**
+- Committed the Daisy work as e7bd7f2.
+- Konnect's tools left the session, so nothing is drawn. Wrote docs/schematic-plan.md (blocks, pins).
+- Measured the shell's rear slot in Framework's 3D model: 112 x 6.9 mm, up to 6.0 mm above the board. USB-A must be sunk, the knob must be a flat wheel.
+
+## 12:53 Main schematic drawn
+**User:** try konnect
+**Asked:** Once Konnect is back, shall I draw the main schematic in KiCad with the thumbwheel, the sunk USB-A socket and only one Daisy?
+**Did:**
+- Drew hardware/card (one A3 sheet) through Konnect: bay, identity, fans, power, Daisy, both USB, MIDI, line out, headphones (TPA6132A2, TPS2051C).
+- KiCad's check: 0 problems. check_wiring.py compares it with the plan and caught 3 planted mistakes.
+- Not committed. Sockets, wheel and Daisy have no footprints yet.
