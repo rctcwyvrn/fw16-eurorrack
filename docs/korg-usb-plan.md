@@ -1,7 +1,7 @@
 # The Korg on the Daisy's second USB port
 
 A Korg nano has only USB, and expects a computer at the other end. The Daisy has to play that part on pins 36 and 37.
-This is the plan for that program. Nothing of it has run on a board.
+This is the plan for that program. It is written and passes its tests on the computer. **It has not run on a board.**
 
 ## What a trial build showed (2026-12-28)
 
@@ -19,7 +19,7 @@ This is the plan for that program. Nothing of it has run on a board.
 | File | Purpose |
 | --- | --- |
 | `crates/rack-usb-midi/src/listen.rs` | Waits for a device, reads its MIDI, starts again when it is pulled out. Knows no hardware |
-| `crates/rack-usb-midi/src/sounding.rs` | Remembers which keys and pedal the device holds, to let them go when it is pulled out |
+| `crates/rack-usb-midi/src/sounding.rs` | Remembers which keys, pedal and pitch bend the device holds, to let them go when it is pulled out |
 | `crates/rack-usb-midi/tests/` | A pretend Korg on the computer, see below |
 | `firmware/daisy/src/host_port.rs` | Starts the port: pins, power, clock, interrupt |
 | `firmware/daisy/src/korg.rs` | Joins the two and hands the notes to the card, like `round_midi.rs` |
@@ -28,9 +28,10 @@ Changed: `Cargo.toml` (the new libraries, `embassy-sync` 0.9.0), `main.rs`, and 
 
 ## Decisions
 
-- **The program's region grows from 320 to 352 KiB, and the heap shrinks from 192 to 160 KiB.** That leaves 22 KB for new
-  modules. Making only the USB libraries small was tried, and saved 1 KB. Before this is accepted, every patch in
-  `patches/` has to fit the smaller heap twice, because the old and the new engine play together during a fade.
+- **The program's region grows from 320 to 352 KiB, and the heap shrinks from 192 to 160 KiB.** That leaves 20 KB for new
+  modules. Making only the USB libraries small was tried, and saved 1 KB. Every patch in
+  `patches/` has to fit the smaller heap twice, because the old engine is still there while the new one is built. The
+  largest one, `poly.json`, needs 86 KB for that; a test in `rack-player` watches it.
 - **The small program goes without the Korg.** It is for the first sound of a new board and has only 128 KB. The Korg needs
   the Daisy bootloader.
 - **The port's interrupt ranks below the sound.** The driver asks an idle device for news without a pause. That uses up
@@ -48,6 +49,8 @@ The driver sits behind an interface, so a pretend port with a pretend Korg can t
 3. Plugged in again: it plays again.
 4. A device without MIDI, a damaged description and a failed transfer do not stop the program.
 5. A system exclusive message passes without a sound.
+
+Five mistakes were planted in copies of the program, and the tests caught each one.
 
 They cannot show whether the port itself starts.
 

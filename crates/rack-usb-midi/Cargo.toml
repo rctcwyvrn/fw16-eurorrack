@@ -1,0 +1,19 @@
+[package]
+name = "rack-usb-midi"
+description = "no_std USB host for one MIDI device. Knows no hardware."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rack-link.workspace = true
+embassy-futures = "0.1.2"
+embassy-time = "=0.5.2"
+# Pinned exactly, because the Daisy's program has to fit them.
+embassy-usb = { version = "=0.7.0", default-features = false, features = ["host"] }
+embassy-usb-driver = "=0.3.0"
+
+[dev-dependencies]
+critical-section = { version = "1", features = ["std"] }
+embassy-time = { version = "=0.5.2", features = ["std", "generic-queue-8"] }

@@ -266,3 +266,11 @@ Also would it make sense to have multiple Daisys what does it add?
 **Asked:** Shall I commit this plan to the local repo and then build the Korg USB program as described, with its tests on the computer?
 **Did:**
 - Committed the plan. Started with the heap check, then crates/rack-usb-midi.
+- Built crates/rack-usb-midi (7 tests, caught 5 of 5 planted mistakes), firmware/daisy/src/{host_port,korg}.rs, and a memory test in rack-player. Not committed.
+- The Daisy program has 20 KB to spare; the hungriest patch needs 86 of 160 KB. Nothing has run on a board.
+
+## 14:59 Commit the Korg program, write the button module
+**User:** yes
+**Asked:** Shall I commit the Korg USB program, its tests and the updated docs to the local repo, and then write that button module?
+**Did:**
+- Committed the Korg USB program. Started the module for controller buttons.

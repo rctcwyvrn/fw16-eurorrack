@@ -11,8 +11,12 @@ mod catalog;
 mod external;
 mod flash;
 mod heaps;
+#[cfg(not(feature = "alone"))]
+mod host_port;
 mod installer;
 mod keeper;
+#[cfg(not(feature = "alone"))]
+mod korg;
 mod listener;
 mod memory;
 mod meter;
@@ -31,6 +35,8 @@ use rack_link::{Decoder, FromCard, ToCard};
 use rack_memory::Memory;
 use rack_player::Card;
 use static_cell::StaticCell;
+#[cfg(feature = "alone")]
+use {embassy_usb_synopsys_otg as _, rack_usb_midi as _}; // unused there
 
 use catalog::CATALOG;
 use flash::PatchFlash;
@@ -75,6 +81,13 @@ async fn main(spawner: Spawner) {
     spawner.spawn(usb::listen(board.usb_peripherals, card).expect("it starts once"));
     let midi = round_midi::listen(p.USART1, board.pins.d13, board.pins.d14, card);
     spawner.spawn(midi.expect("it starts once"));
+
+    // the small program has no space for it
+    #[cfg(not(feature = "alone"))]
+    {
+        let korg = korg::listen(p.USB_OTG_HS, board.pins.d29, board.pins.d30, card);
+        spawner.spawn(korg.expect("it starts once"));
+    }
 
     let (memory, stored) = Memory::open(PatchFlash::new(board.flash));
     spawner.spawn(keeper::keep(memory).expect("it starts once"));

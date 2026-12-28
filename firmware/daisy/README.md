@@ -1,6 +1,7 @@
 # The Daisy's program
 
-It plays patches that arrive over the Daisy's own USB socket, and MIDI from there and from a round MIDI socket on pin 15. **It has not run on a real board yet.**
+It plays patches that arrive over the Daisy's own USB socket, and MIDI from there, from a round MIDI socket on pin 15,
+and from a USB device such as a Korg nano on pins 36 and 37. **It has not run on a real board yet.**
 It is made for the Daisy Seed3; add `--no-default-features --features seed_1_2` for a Seed Rev7.
 
 ## The first test of a new board
@@ -44,7 +45,7 @@ one that stops the program does not come back. While it is stored, notes may com
 
 ## Not there yet
 
-- A USB keyboard directly on the Daisy (pins 36 and 37).
+- The small program does not listen to the USB device on pins 36 and 37. A hub does not work with either program.
 - Echo and Reverb keep their sound in the 64 MB memory chip. The program tests the chip at the start. If the test fails,
   everything else still plays, but a patch with one of these modules stops the program (fast blinking light).
   A stored patch does not play then; `sequence.json` does.
