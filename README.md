@@ -2,7 +2,7 @@
 
 A modular synth for the Framework 16's expansion bay, built on [RackKit](https://rackkit.dev). So far it runs on
 the computer: a rack of real modules, patched with cables and played from the virtual balcony, a MIDI keyboard or
-the computer's keys. The hardware comes later.
+the computer's keys. The hardware comes later: see [the plan](docs/hardware-plan.md).
 
 ```sh
 nix-shell

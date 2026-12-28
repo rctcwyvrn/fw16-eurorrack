@@ -58,3 +58,25 @@ Also would it make sense to have multiple Daisys what does it add?
 **Did:**
 - Built crates/rack-app (egui rack window with virtual balcony) and moved sound, MIDI and live patch swapping into crates/rack-host.
 - Additions beyond the plan: piano mode for the computer's keys, MIDI knob learning, a question before unsaved changes are lost, patches/balcony.json.
+
+## 21:27 milestone 4: hardware plan
+**User:** Yes
+**Did:**
+- Committed milestone 3 (7d8e735) and wrote docs/hardware-plan.md: engine cost counted in an emulator, parts, wiring, patch transfer, open questions for the PCB.
+- Chose the Daisy Seed3 (new since July 2026, pin-compatible) over the Seed Rev7. Program size may exceed the chip's 128 KB flash.
+
+## 02:31 switches and playing position
+**User:** Where are the switches and what function do they serve?
+**User:** The entire thing functions without the laptops input right? It has midi, the built in keys, and headphone out? Can't I just turn the laptop around and play it like that?
+**Did:**
+- Confirmed the card plays alone from a stored patch; playing position is the laptop turned around, lid closed. Updated docs/hardware-plan.md.
+
+## 02:33 both kinds of MIDI
+**User:** I'll be using an arturia keystep, anyway you should support both round midi and USB midi
+**Did:**
+- Plan now has a round MIDI input on the ESP32 and a USB-A keyboard socket on the Daisy's second USB port; this replaces the earlier "no USB host port" decision. Fallback: MAX3421E chip.
+
+## 02:34 milestone 5 start
+**User:** Yes
+**Did:**
+- Committed the hardware plan; started the message format and the Daisy program.
