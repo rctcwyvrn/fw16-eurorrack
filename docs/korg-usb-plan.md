@@ -28,8 +28,8 @@ Changed: `Cargo.toml` (the new libraries, `embassy-sync` 0.9.0), `main.rs`, and 
 
 ## Decisions
 
-- **The program's region grows from 320 to 352 KiB, and the heap shrinks from 192 to 160 KiB.** That leaves 20 KB for new
-  modules. Making only the USB libraries small was tried, and saved 1 KB. Every patch in
+- **The program's region grows from 320 to 352 KiB, and the heap shrinks from 192 to 160 KiB.** That left 20 KB for new
+  modules, and MIDI Buttons took 2 KB of it. Making only the USB libraries small was tried, and saved 1 KB. Every patch in
   `patches/` has to fit the smaller heap twice, because the old engine is still there while the new one is built. The
   largest one, `poly.json`, needs 86 KB for that; a test in `rack-player` watches it.
 - **The small program goes without the Korg.** It is for the first sound of a new board and has only 128 KB. The Korg needs
@@ -70,5 +70,4 @@ change the board, so no copper is drawn before this test.
 
 ## Later
 
-- A module that turns the nanoKONTROL's buttons into gates.
 - Replace `host_port.rs` when `embassy-stm32` has released its own.

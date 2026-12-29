@@ -11,11 +11,13 @@ mod echo;
 mod euclid;
 mod folder;
 mod gate;
+mod gate_out;
 mod glide;
 mod hat;
 mod hit;
 mod kick;
 mod lfo;
+mod midi_buttons;
 mod midi_in;
 mod midi_pads;
 mod midi_voice;
@@ -44,6 +46,7 @@ pub use glide::Glide;
 pub use hat::Hat;
 pub use kick::Kick;
 pub use lfo::Lfo;
+pub use midi_buttons::MidiButtons;
 pub use midi_in::MidiIn;
 pub use midi_pads::MidiPads;
 pub use mixer::Mixer;
@@ -70,6 +73,7 @@ const QUIET: f32 = 1e-12;
 pub static CATALOG: &[ModuleKind] = &[
     ModuleKind::of::<MidiIn>(),
     ModuleKind::of::<MidiPads>(),
+    ModuleKind::of::<MidiButtons>(),
     ModuleKind::of::<Clock>(),
     ModuleKind::of::<Divider>(),
     ModuleKind::of::<Euclid>(),

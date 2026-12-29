@@ -274,3 +274,11 @@ Also would it make sense to have multiple Daisys what does it add?
 **Asked:** Shall I commit the Korg USB program, its tests and the updated docs to the local repo, and then write that button module?
 **Did:**
 - Committed the Korg USB program. Started the module for controller buttons.
+- Wrote the module MIDI Buttons (rack-modules/src/midi_buttons.rs, 6 tests): 8 controllers become 8 gates, first controller 32. Shared gate_out.rs with MIDI Pads. Not committed.
+- Found: R1 of a nanoKONTROL2 is also the sustain pedal (CC 64); noted in docs/hardware-plan.md.
+
+## 2026-12-29 07:33 Commit MIDI Buttons
+**User:** yes
+**Asked:** Do you have a soldering iron, and powered speakers or an audio interface? Which Korg are you leaning towards? (Not answered.) Shall I commit the MIDI Buttons module and the updated docs to the local repo?
+**Did:**
+- Committed MIDI Buttons and the docs. Next: the user orders the desk-test parts.

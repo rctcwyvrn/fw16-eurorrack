@@ -124,8 +124,11 @@ Daisy's output is line level; headphones need an amplifier, which the bay board 
 ## What plays the card
 
 - **A Korg nano, over USB.** Which one is not decided. All of them have only USB.
-  - nanoKONTROL: any knob in the rack can follow a MIDI knob, and the patch stores that. No module reads its buttons
-    yet, because they send controllers and not notes.
+  - nanoKONTROL: any knob in the rack can follow a MIDI knob, and the patch stores that. The module MIDI Buttons turns a
+    row of 8 buttons into gates. Its first controller is 32 for the S buttons of a nanoKONTROL2, 48 for M and 64 for R,
+    according to [Overtone](https://github.com/overtone/overtone/blob/master/src/overtone/device/midi/nanoKONTROL2.clj).
+    The first R button is also the sustain pedal, and the second slider the modulation wheel. A module MIDI In on the
+    same channel obeys them too.
   - nanoPAD: the module MIDI Pads turns 16 notes into 16 gates. Its first note may have to be set to match.
   - nanoKEY: the module MIDI In.
 - **An Arturia KeyStep, over round MIDI.** That cable carries no power, so it also needs a USB charger or its adapter.

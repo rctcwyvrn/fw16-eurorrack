@@ -1,6 +1,8 @@
 use rack_graph::{RackModule, UNIT_VOLTS};
 use rackkit_core::prelude::*;
 
+use crate::gate_out::{fill, gate};
+
 const PADS: usize = 16;
 const PITCH: usize = PADS;
 const GATE: usize = PADS + 1;
@@ -86,20 +88,6 @@ impl Processor for MidiPads {
         self.hit = [false; PADS];
         fill(block, PITCH, self.volts);
         fill(block, VELOCITY, self.velocity * UNIT_VOLTS);
-    }
-}
-
-/// With `again`, the gate drops for one sample first, so that an envelope starts again.
-fn gate(block: &mut AudioBlock, output: usize, high: bool, again: bool) {
-    fill(block, output, if high { UNIT_VOLTS } else { 0.0 });
-    if again && let Some(first) = block.output(output).and_then(|gate| gate.first_mut()) {
-        *first = 0.0;
-    }
-}
-
-fn fill(block: &mut AudioBlock, output: usize, volts: f32) {
-    if let Some(output) = block.output(output) {
-        output.fill(volts);
     }
 }
 
